@@ -13,7 +13,7 @@
   /* ---------------- image preloading ---------------- */
   E.preload = function (onProgress) {
     const keys = Object.keys(A); let n = 0;
-    const extra = ["lumi-character.png", "village.jpg"];
+    const extra = [];
     return Promise.all([...keys.map(k => new Promise(res => {
       const im = new Image();
       im.onload = () => { E.ok[k] = true; onProgress(++n / (keys.length + extra.length)); res(); };
@@ -62,7 +62,7 @@
       sfxGain = ctx.createGain(); sfxGain.gain.value = .35; sfxGain.connect(ctx.destination);
       musicGain = ctx.createGain(); musicGain.gain.value = .07; musicGain.connect(ctx.destination);
       const b = ctx.createBuffer(1, 1, 22050), s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(0);
-      [C.commonFile, C.players.sabel.intro, C.players.sarah.intro, C.players.sabel.voiceFile, C.players.sarah.voiceFile].forEach(getBuf);
+      getBuf(C.commonFile);
       applyMute();
     }
     if (ctx.state === "suspended") ctx.resume();

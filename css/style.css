@@ -304,3 +304,5 @@ img{-webkit-user-drag:none;pointer-events:none}
 .letter .msg.long{font:600 clamp(17px,2.8vmin,21px)/1.5 'Fredoka';color:var(--ink);text-align:left;max-height:56vh;overflow:auto;min-height:0}
 .letter .msg.long p{margin:0 0 8px}
 @media print{body *{visibility:hidden}#cert,#cert *{visibility:visible}#cert{position:fixed;inset:0;margin:auto}}
+.chip{display:grid;place-items:center;overflow:hidden}.chip>img,.chip>.ph{width:100%!important;height:100%!important;display:block;object-fit:contain}
+.chip{position:relative}.chip>img,.chip>.ph{position:absolute!important;left:8%;top:8%;width:84%!important;height:84%!important}

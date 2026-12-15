@@ -256,7 +256,7 @@
     await E.say("lumi", "Let's wrap a present for Santa's sleigh! Pick a paper colour, a bow and some stickers. Mix them any way you like!");
     E.task("present_white", "Decorate your present!");
     const box = E.obj("present_white", { x: 50, y: E.land() ? 42 : 40, w: 46, cls: "pop" }); box.style.zIndex = 10;
-    const tint = document.createElement("div"); tint.className = "tint"; if (E.has("present_white")) tint.style.webkitMaskImage = tint.style.maskImage = "url(assets/present_white.png)"; box.appendChild(tint);
+    const tint = document.createElement("div"); tint.className = "tint"; if (E.has("present_white")) tint.style.webkitMaskImage = tint.style.maskImage = "url(assets/present_white.webp)"; box.appendChild(tint);
     const RB = "linear-gradient(135deg,#ff4d4d,#ff9f1c,#ffd23f,#4cd964,#3fb6ff,#a259ff)";
     let papered = false, extras = 0, stickerN = 0;
     const SPOT = [[30, 62], [68, 66], [44, 80], [74, 44], [26, 40], [58, 52]];

@@ -8,7 +8,7 @@
   const LUMI = "the same adorable little female reindeer as the reference image (fluffy brown and cream fur, big brown eyes with lashes, rosy cheeks, small antlers, red Santa hat with holly, red snowflake scarf, golden star pendant), full body";
 
   const A = {};
-  const add = (key, file, kind, prompt) => (A[key] = { file: "assets/" + file, kind, prompt });
+  const add = (key, file, kind, prompt) => (A[key] = { file: "assets/" + file.replace(/\.png$/, ".webp"), kind, prompt });
 
   // Backgrounds
   add("bg_title", "bg_title.jpg", "bg", `${STYLE}. ${BG}. A magical night sky over a snowy Christmas valley with aurora in pink and lavender, a glowing castle far away, falling snow.`);
