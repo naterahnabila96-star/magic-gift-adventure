@@ -1,0 +1,275 @@
+ 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magic Quest - Camera Test</title>
+
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 20px;
+  background: #faf0f8;
+  font-family: -apple-system, sans-serif;
+  text-align: center;
+  color: #80558f;
+}
+canvas, video {
+  width: 100%;
+  max-width: 360px;
+  border-radius: 24px;
+}
+button {
+  border: none;
+  padding: 15px 20px;
+  margin: 5px;
+  border-radius: 30px;
+  background: #9466b5;
+  color: white;
+  font-size: 16px;
+}
+button:disabled { opacity: .4; }
+#camera { display: none; }
+#preview { display: none; }
+#status { font-size: 14px; }
+</style>
+</head>
+
+<body>
+
+<h2>✨ Magic Quest</h2>
+<p>Camera & Recording Test</p>
+
+<video id="camera" autoplay muted playsinline></video>
+<canvas id="game" width="540" height="720"></canvas>
+
+<p id="status">Camera is off</p>
+
+<button id="start" onclick="startRecording()">
+Start Camera & Recording
+</button>
+
+<button id="answer" onclick="answer()" disabled>
+Answer Quiz
+</button>
+
+<button id="stop" onclick="stopRecording()" disabled>
+Stop Recording
+</button>
+
+<h3>Video Preview</h3>
+<video id="preview" controls playsinline></video>
+
+<button id="save" onclick="saveVideo()" disabled>
+Save Video
+</button>
+
+<button id="discard" onclick="discardVideo()" disabled>
+Delete Preview
+</button>
+
+<script>
+const camera = document.getElementById('camera');
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const status = document.getElementById('status');
+const preview = document.getElementById('preview');
+
+let stream, combined, recorder, blob, url;
+let chunks = [];
+let recording = false;
+let score = 0;
+let started = 0;
+let animation;
+
+function draw() {
+  ctx.fillStyle = '#f8e7f5';
+  ctx.fillRect(0, 0, 540, 720);
+
+  ctx.fillStyle = '#80558f';
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 32px sans-serif';
+  ctx.fillText('Magic Gift Adventure', 270, 50);
+
+  if (camera.readyState >= 2) {
+    ctx.drawImage(camera, 70, 80, 400, 300);
+  } else {
+    ctx.fillStyle = '#e5cce9';
+    ctx.fillRect(70, 80, 400, 300);
+  }
+
+  if (recording) {
+    ctx.fillStyle = '#e5484d';
+    ctx.font = '22px sans-serif';
+    ctx.fillText(
+      'REC ' + Math.floor((Date.now()-started)/1000) + 's',
+      270, 410
+    );
+  }
+
+  ctx.fillStyle = '#80558f';
+  ctx.font = '28px sans-serif';
+  ctx.fillText('Find the butterfly!', 270, 465);
+
+  ctx.font = '65px sans-serif';
+  ctx.fillText('🌷 🦋 🌈', 270, 550);
+
+  ctx.font = 'bold 28px sans-serif';
+  ctx.fillText('Stars: ' + score, 270, 640);
+
+  if (recording) {
+    animation = requestAnimationFrame(draw);
+  }
+}
+
+draw();
+
+async function startRecording() {
+  document.getElementById('start').disabled = true;
+
+  try {
+    if (!navigator.mediaDevices ||
+        !window.MediaRecorder ||
+        !canvas.captureStream) {
+      throw new Error('Recording is not supported on this browser.');
+    }
+
+    discardVideo();
+
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user' },
+      audio: true
+    });
+
+    camera.srcObject = stream;
+    await camera.play();
+
+    combined = canvas.captureStream(24);
+
+    stream.getAudioTracks().forEach(track => {
+      combined.addTrack(track);
+    });
+
+    const formats = [
+      'video/mp4',
+      'video/webm;codecs=vp8,opus',
+      'video/webm'
+    ];
+
+    const mimeType = formats.find(type =>
+      MediaRecorder.isTypeSupported(type)
+    );
+
+    recorder = mimeType
+      ? new MediaRecorder(combined, { mimeType })
+      : new MediaRecorder(combined);
+
+    chunks = [];
+    score = 0;
+
+    recorder.ondataavailable = e => {
+      if (e.data.size > 0) chunks.push(e.data);
+    };
+
+    recorder.onstop = () => {
+      blob = new Blob(chunks, {
+        type: recorder.mimeType || chunks[0]?.type || 'video/mp4'
+      });
+
+      cleanup();
+
+      if (!blob.size) {
+        status.textContent = 'No video captured.';
+        return;
+      }
+
+      url = URL.createObjectURL(blob);
+      preview.src = url;
+      preview.style.display = 'block';
+
+      document.getElementById('save').disabled = false;
+      document.getElementById('discard').disabled = false;
+
+      status.textContent = 'Recording ready for preview!';
+    };
+
+    recorder.onerror = () => {
+      cleanup();
+      status.textContent = 'Recording failed. Please try again.';
+    };
+
+    recording = true;
+    started = Date.now();
+    draw();
+    recorder.start(1000);
+
+    status.textContent = 'Recording game, camera and audio...';
+
+    document.getElementById('answer').disabled = false;
+    document.getElementById('stop').disabled = false;
+
+  } catch (error) {
+    cleanup();
+    status.textContent = error.message;
+  }
+}
+
+function answer() {
+  score++;
+}
+
+function stopRecording() {
+  if (recorder && recorder.state !== 'inactive') {
+    recorder.stop();
+  }
+  cleanup();
+}
+
+function cleanup() {
+  recording = false;
+  cancelAnimationFrame(animation);
+
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  if (combined) combined.getTracks().forEach(t => t.stop());
+
+  camera.srcObject = null;
+
+  document.getElementById('start').disabled = false;
+  document.getElementById('stop').disabled = true;
+  document.getElementById('answer').disabled = true;
+
+  draw();
+}
+
+function saveVideo() {
+  if (!blob || !url) return;
+
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = blob.type.includes('mp4')
+    ? 'magic-quest-test.mp4'
+    : 'magic-quest-test.webm';
+  link.click();
+}
+
+function discardVideo() {
+  preview.pause();
+  preview.removeAttribute('src');
+  preview.load();
+  preview.style.display = 'none';
+
+  if (url) URL.revokeObjectURL(url);
+
+  url = null;
+  blob = null;
+  chunks = [];
+
+  document.getElementById('save').disabled = true;
+  document.getElementById('discard').disabled = true;
+}
+</script>
+
+</body>
+</html>
