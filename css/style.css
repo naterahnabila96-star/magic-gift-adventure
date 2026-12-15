@@ -1,0 +1,306 @@
+:root{--pink:#ff5fa8;--lav:#b58cff;--gold:#ffc83a;--ink:#3b1747;--deep:#1b0f3a;--u:1vmin}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--deep);overscroll-behavior:none}
+body{font-family:'Fredoka',system-ui,sans-serif;color:#fff;position:fixed;inset:0}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none;padding:0}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+img{-webkit-user-drag:none;pointer-events:none}
+.title-font{font-family:'Mountains of Christmas','Fredoka',serif;font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;transition-duration:.01s!important}}
+
+/* ---------- stage ---------- */
+#app{position:absolute;inset:0;overflow:hidden}
+.screen{position:absolute;inset:0;display:none;overflow:hidden}
+.screen.on{display:block}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center;transition:filter 1.2s,opacity .8s}
+.bg.ph-bg{background:radial-gradient(ellipse at 50% 120%,#ffe3f3 0 22%,transparent 23%),linear-gradient(#2b1b5e,#7a4fb8 60%,#f6c6e6)}
+#fx{position:absolute;inset:0;pointer-events:none;z-index:40}
+.layer{position:absolute;inset:0}
+.fade{position:absolute;inset:0;background:#120826;z-index:200;pointer-events:none;opacity:0;transition:opacity .6s}
+.fade.on{opacity:1}
+
+/* ---------- objects ---------- */
+.obj{position:absolute;transform:translate(-50%,-50%);touch-action:none;transition:filter .6s}
+.obj>img,.obj>.ph{width:100%;height:100%;object-fit:contain;display:block}
+.tap{cursor:pointer}
+.ph{border-radius:22%;background:radial-gradient(circle at 35% 30%,#fff9,#fff0 50%),linear-gradient(140deg,#ffd6ec,#c9b2ff);border:2px dashed #fff;display:grid;place-items:center;text-align:center;color:#5b2a7a;font-size:max(10px,calc(var(--u)*1.9));font-weight:600;line-height:1.1;padding:6%;overflow:hidden;word-break:break-word;box-shadow:0 0 calc(var(--u)*2) #fff8}
+.glow{filter:drop-shadow(0 0 calc(var(--u)*1.2) #fff) drop-shadow(0 0 calc(var(--u)*2.5) var(--gold))}
+.hint::after{content:"";position:absolute;inset:-18%;border-radius:50%;border:calc(var(--u)*.7) solid #fff;opacity:0;animation:ring 1.6s ease-out infinite;pointer-events:none}
+@keyframes ring{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.25);opacity:0}}
+.wiggle{animation:wig .5s}
+@keyframes wig{20%,60%{transform:translate(-50%,-50%) rotate(-10deg)}40%,80%{transform:translate(-50%,-50%) rotate(10deg)}}
+.bounce{animation:bnc .6s}
+@keyframes bnc{40%{transform:translate(-50%,-62%) scale(1.08)}}
+.float{animation:flt 3s ease-in-out infinite}
+@keyframes flt{50%{transform:translate(-50%,-56%)}}
+.pop{animation:pop .45s cubic-bezier(.3,1.6,.6,1)}
+@keyframes pop{0%{transform:translate(-50%,-50%) scale(0)}}
+.peek{transition:transform .5s cubic-bezier(.3,1.5,.6,1)}
+.gray{filter:grayscale(1) brightness(.9)}
+.dim{filter:brightness(.45) saturate(.6)}
+.zzz{position:absolute;right:-5%;top:-15%;font:700 calc(var(--u)*3.4)/1 'Fredoka';color:#cfe3ff;text-shadow:0 0 6px #6aa8ff;animation:zz 2s ease-in-out infinite;pointer-events:none}
+@keyframes zz{50%{transform:translate(20%,-30%);opacity:.5}}
+.dragging{z-index:150!important;filter:drop-shadow(0 calc(var(--u)*1.5) calc(var(--u)*1.5) #0007)}
+.selected{filter:drop-shadow(0 0 calc(var(--u)*1.5) #fff) drop-shadow(0 0 calc(var(--u)*3) var(--pink))}
+
+/* ---------- Lumi ---------- */
+#lumi{position:absolute;z-index:60;width:calc(var(--u)*30);height:calc(var(--u)*34);left:0;bottom:0;transition:left .9s cubic-bezier(.4,0,.2,1),bottom .9s cubic-bezier(.4,0,.2,1),transform .3s;pointer-events:none}
+#lumi .body{position:absolute;inset:0;transform-origin:50% 100%;animation:breathe 3.2s ease-in-out infinite}
+#lumi img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 calc(var(--u)*.6) calc(var(--u)*1) #0006)}
+#lumi.portrait img{inset:auto 8% 4% 8%;width:84%;height:auto;aspect-ratio:1;object-fit:cover;object-position:50% 25%;border-radius:50%;border:calc(var(--u)*.7) solid var(--gold);box-shadow:0 0 calc(var(--u)*3) #ffd86b}
+#lumi.flip .body{transform:scaleX(-1)}
+@keyframes breathe{50%{transform:scaleY(1.025) scaleX(.99)}}
+#lumi.walk .body{animation:walk .32s ease-in-out infinite}
+@keyframes walk{50%{transform:translateY(-6%) rotate(-3deg)}}
+#lumi.jump .body{animation:jump .55s cubic-bezier(.3,0,.5,1) 2}
+@keyframes jump{40%{transform:translateY(-28%) scaleY(1.05)}80%{transform:translateY(0) scaleY(.92)}}
+#lumi.sad .body{animation:sadnod 1.4s ease-in-out}
+@keyframes sadnod{30%{transform:rotate(-5deg) translateY(3%)}70%{transform:rotate(4deg)}}
+#lumi.portrait.talking img{animation:talkp .28s ease-in-out infinite}
+@keyframes talkp{50%{transform:scale(1.035)}}
+.arrow{position:absolute;z-index:59;width:calc(var(--u)*9);height:calc(var(--u)*9);transform:translate(-50%,-120%);pointer-events:none;animation:arr .8s ease-in-out infinite}
+.arrow::before{content:"";position:absolute;inset:0;background:var(--gold);clip-path:polygon(35% 0,65% 0,65% 55%,90% 55%,50% 100%,10% 55%,35% 55%);filter:drop-shadow(0 0 6px #fff)}
+@keyframes arr{50%{transform:translate(-50%,-140%)}}
+
+/* ---------- HUD ---------- */
+.hud{position:absolute;z-index:90;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));display:flex;gap:8px;align-items:center;pointer-events:none}
+.hud>*{pointer-events:auto}
+.hbtn{width:48px;height:48px;border-radius:50%;background:#ffffffd9;box-shadow:0 3px 0 #c58ad8,0 0 12px #fff6;display:grid;place-items:center}
+.hbtn svg{width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.hbtn.off{opacity:.55}
+.stars{display:flex;gap:4px;margin:0 auto;padding:6px 12px;border-radius:30px;background:#2a124acc}
+.stars i{width:26px;height:26px;background:#ffffff40;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);transition:background .4s,transform .4s}
+.stars i.on{background:var(--gold);transform:scale(1.2)}
+.inv{position:absolute;z-index:85;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:8px;padding:8px 12px;border-radius:24px;background:#2a124ad0;box-shadow:0 0 18px #b58cff88;min-height:calc(var(--u)*10);align-items:center;transition:transform .4s}
+.inv:empty{display:none}
+.inv .slot{width:calc(var(--u)*10);height:calc(var(--u)*10);min-width:44px;min-height:44px;position:relative;border-radius:16px;background:#ffffff1f;touch-action:none}
+.inv .slot>img,.inv .slot>.ph,.inv .slot>.orb{position:absolute;inset:6%;width:88%;height:88%;object-fit:contain}
+.orb{border-radius:50%;box-shadow:0 0 14px currentColor,inset -4px -6px 10px #0004,inset 4px 4px 8px #fff8}
+
+/* ---------- dialog ---------- */
+.dlg{position:absolute;z-index:120;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));width:min(92%,760px);display:none;align-items:flex-end;gap:10px;cursor:pointer}
+.dlg.on{display:flex;animation:dlgin .35s cubic-bezier(.3,1.4,.6,1)}
+@keyframes dlgin{from{transform:translate(-50%,40%);opacity:0}}
+.dlg .face{flex:none;width:clamp(64px,calc(var(--u)*14),120px);aspect-ratio:1;border-radius:50%;background:#fff;border:4px solid var(--gold);overflow:hidden;box-shadow:0 0 16px #ffd86b}
+.dlg .face img,.dlg .face .ph{width:100%;height:100%;object-fit:cover;object-position:50% 25%;border-radius:0;border:0;font-size:10px}
+.bubble{position:relative;flex:1;background:#fffaf5;color:var(--ink);border-radius:26px;padding:14px 18px 34px;box-shadow:0 6px 0 #e7b6dd,0 0 24px #fff6;min-height:96px}
+.bubble::before{content:"";position:absolute;left:-12px;bottom:26px;border:12px solid transparent;border-right-color:#fffaf5;border-left:0}
+.bubble .who{font:700 15px 'Fredoka';color:#b0368a;margin-bottom:2px}
+.bubble .txt{font:500 clamp(17px,2.6vmin,22px)/1.35 'Fredoka'}
+.bubble .more{position:absolute;right:16px;bottom:8px;font-size:13px;color:#9a5aa8;animation:blink 1s infinite;display:flex;gap:6px;align-items:center}
+.bubble .rep{position:absolute;left:14px;bottom:6px;width:44px;height:28px;border-radius:14px;background:#f3dff7;display:grid;place-items:center}
+.bubble .rep svg{width:18px;height:18px;fill:#7b2f8f}
+@keyframes blink{50%{opacity:.3}}
+
+/* ---------- task banner (visual instruction) ---------- */
+.task{pointer-events:none;position:absolute;z-index:95;top:calc(max(10px,env(safe-area-inset-top)) + 58px);left:50%;transform:translateX(-50%);display:none;align-items:center;gap:10px;background:#fffaf5ee;color:var(--ink);padding:6px 16px 6px 6px;border-radius:40px;box-shadow:0 4px 0 #e7b6dd;max-width:94%}
+.task.on{display:flex;animation:dlgin .4s}
+.task .ic{width:52px;height:52px;flex:none;border-radius:50%;background:#f6e6ff;display:grid;place-items:center;overflow:hidden}
+.task .ic img,.task .ic .ph{width:90%;height:90%;object-fit:contain;font-size:7px}
+.task .tx{font:600 clamp(15px,2.3vmin,19px)/1.2 'Fredoka'}
+.task .say{pointer-events:auto;width:40px;height:40px;flex:none;border-radius:50%;background:var(--pink);display:grid;place-items:center}
+.task .say svg{width:20px;height:20px;fill:#fff}
+
+/* ---------- overlays ---------- */
+.ov{position:absolute;inset:0;z-index:160;display:none;place-items:center;background:radial-gradient(circle,#4b2380cc,#120826ee);padding:16px}
+.ov.on{display:grid;animation:fadein .5s}
+@keyframes fadein{from{opacity:0}}
+.card{background:linear-gradient(#fffaf5,#ffe9f6);color:var(--ink);border-radius:32px;padding:22px;width:min(94vw,520px);text-align:center;box-shadow:0 0 0 6px #ffd86b,0 0 60px #ffd86b88;position:relative}
+.card h2{font-size:clamp(30px,6vmin,46px);line-height:1.05;margin:4px 0 8px;color:#a0307f}
+.card p{font-size:clamp(17px,2.6vmin,21px);margin:6px 0 14px}
+.big-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:60px;padding:10px 30px;border-radius:30px;font:700 clamp(20px,3vmin,26px) 'Fredoka';color:#fff;background:linear-gradient(#ff7cc0,#e2409b);box-shadow:0 6px 0 #a3226b,0 0 22px #ff8ccc99}
+.big-btn:active{transform:translateY(4px);box-shadow:0 2px 0 #a3226b}
+.big-btn.gold{background:linear-gradient(#ffd96b,#f0a51c);box-shadow:0 6px 0 #b0720b,0 0 22px #ffd86b99;color:#5a2b00}
+.treasure-img{width:min(48vmin,260px);aspect-ratio:1;margin:0 auto;position:relative;animation:tspin 3s ease-in-out infinite}
+.treasure-img::before{content:"";position:absolute;inset:-25%;background:conic-gradient(from 0deg,#fff0,#ffd86b66,#fff0 20%,#ff9bd266 35%,#fff0 50%,#b58cff66 65%,#fff0 80%,#ffd86b66,#fff0);border-radius:50%;animation:rays 6s linear infinite}
+.treasure-img img,.treasure-img .ph{position:relative;width:100%;height:100%;object-fit:contain}
+@keyframes rays{to{transform:rotate(360deg)}}
+@keyframes tspin{50%{transform:translateY(-6%) scale(1.04)}}
+.giftbox{width:min(50vmin,260px);aspect-ratio:1;margin:0 auto;position:relative;cursor:pointer}
+.giftbox img,.giftbox .ph{width:100%;height:100%;object-fit:contain}
+.giftbox.shake{animation:gshake 1.2s ease-in-out infinite}
+@keyframes gshake{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(-7deg)}20%,40%{transform:rotate(7deg)}}
+.giftbox.open{animation:gopen .9s forwards}
+@keyframes gopen{40%{transform:scale(1.2)}100%{transform:scale(0) rotate(30deg);opacity:0}}
+
+/* keypad */
+.code{display:flex;gap:10px;justify-content:center;margin:6px 0 14px}
+.code span{width:clamp(48px,11vmin,64px);height:clamp(58px,13vmin,74px);border-radius:18px;background:#fff;border:3px solid #e7b6dd;display:grid;place-items:center;font:700 clamp(30px,6vmin,40px) 'Fredoka';color:#a0307f}
+.code.bad{animation:cbad .5s}
+@keyframes cbad{25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
+.code.good span{background:#d9ffe6;border-color:#5fd38a}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:340px;margin:0 auto}
+.keys button{height:clamp(56px,11vmin,70px);border-radius:20px;font:700 clamp(28px,5vmin,36px) 'Fredoka';color:#fff;box-shadow:0 5px 0 #0003}
+.keys button:active{transform:translateY(3px);box-shadow:0 2px 0 #0003}
+.keys button.del svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round}
+
+/* title / choose / map */
+#title .logo{position:absolute;left:50%;top:max(60px,7%);transform:translateX(-50%);text-align:center;width:94%;z-index:10}
+#title h1{font-size:clamp(44px,11vmin,96px);line-height:.95;margin:0;color:#fff;text-shadow:0 0 18px #ff9bd2,0 0 40px #b58cff,0 4px 0 #a0307f}
+#title .sub{font-size:clamp(18px,3vmin,26px);margin-top:10px;color:#ffe7f5;text-shadow:0 2px 6px #0008}
+#title .go{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);z-index:10}
+.choose{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr;padding:max(16px,env(safe-area-inset-top)) 16px 16px;z-index:10}
+.choose h2{text-align:center;font-size:clamp(32px,7vmin,60px);margin:8px 0;text-shadow:0 0 14px #ff9bd2,0 3px 0 #a0307f}
+.pcards{display:flex;gap:4vmin;justify-content:center;align-items:center;flex-wrap:wrap}
+.pcard{width:min(42vw,40vh,300px);aspect-ratio:3/4;border-radius:32px;background:linear-gradient(#ffffff33,#ffffff10);border:3px solid #ffffff88;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:14px;box-shadow:0 0 30px #ff9bd266;transition:transform .3s}
+.pcard:active{transform:scale(.96)}
+.pcard .pimg{position:absolute;inset:6% 6% 22%}
+.pcard .pimg img,.pcard .pimg .ph{width:100%;height:100%;object-fit:contain}
+.pcard b{font:700 clamp(20px,3.6vmin,30px) 'Fredoka';text-shadow:0 2px 4px #0008}
+.pcard small{font-size:clamp(13px,2vmin,16px);opacity:.9}
+.pcard .prog{display:flex;gap:4px;margin-top:4px}
+.pcard .prog i{width:12px;height:12px;border-radius:50%;background:#ffffff55}
+.pcard .prog i.on{background:var(--gold)}
+.node{position:absolute;transform:translate(-50%,-50%);width:calc(var(--u)*17);min-width:84px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;text-align:center;z-index:5}
+.node .disc{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffb8de 45%,#a24ed0);border:4px solid #fff;box-shadow:0 0 22px #ff9bd2,0 6px 0 #6b2a8f}
+.node.locked .disc{background:radial-gradient(circle at 35% 30%,#ddd,#8a83a3);box-shadow:0 6px 0 #4c4760;border-color:#bbb}
+.node.done .disc{background:radial-gradient(circle at 35% 30%,#fff,#ffe17a 45%,#e09a12);box-shadow:0 0 26px #ffd86b,0 6px 0 #9a6400}
+.node .num{position:relative;font:700 calc(var(--u)*6) 'Fredoka';color:#fff;text-shadow:0 2px 0 #7a2a8f}
+.node .lbl{position:absolute;top:104%;width:160%;font:600 clamp(12px,2vmin,17px)/1.1 'Fredoka';text-shadow:0 2px 4px #000c}
+.node .lock{position:relative;width:40%;height:40%}
+.node.next{animation:nodep 1.4s ease-in-out infinite}
+@keyframes nodep{50%{transform:translate(-50%,-50%) scale(1.08)}}
+.trail{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2}
+
+/* maze / grid */
+.maze{position:absolute;display:grid;z-index:20;border-radius:20px;background:#ffffff26;padding:6px;gap:4px;box-shadow:0 0 30px #9fd3ff88}
+.maze .c{border-radius:10px;background:#ffffffcc;box-shadow:inset 0 -4px 0 #cfe3ff}
+.maze .c.w{background:linear-gradient(#2e7a5c,#1d5a43);box-shadow:inset 0 4px 0 #ffffffcc}
+.maze .c.path{background:#fff6c9}
+.mpad{position:absolute;z-index:30;display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,56px);gap:4px}
+.mpad button{border-radius:16px;background:#ffffffd9;box-shadow:0 4px 0 #b78ad0;display:grid;place-items:center}
+.mpad svg{width:28px;height:28px;fill:#7b2f8f}
+
+/* colouring palette */
+.palette{position:absolute;z-index:30;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:8px;border-radius:30px;background:#2a124ad0}
+.palette button{width:50px;height:50px;border-radius:50%;border:4px solid #fff;box-shadow:0 3px 0 #0004}
+.palette button.sel{transform:scale(1.2);box-shadow:0 0 0 4px var(--gold)}
+.obj{pointer-events:none}.obj.tap,.obj.slotbox{pointer-events:auto}
+.paint .tint{position:absolute;inset:0;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;mix-blend-mode:multiply;transition:background .4s}
+.choice-row{position:absolute;z-index:30;display:flex;gap:3vmin;justify-content:center}
+.choice-row .opt{width:calc(var(--u)*16);min-width:70px;aspect-ratio:1;border-radius:24px;background:#ffffffd9;box-shadow:0 5px 0 #b78ad0;padding:8%;position:relative}
+.choice-row .opt img,.choice-row .opt .ph{width:100%;height:100%;object-fit:contain}
+.slotbox{border-radius:24px;border:4px dashed #fff;background:#ffffff33;box-shadow:0 0 18px #fff8}
+.jig{position:absolute;background-size:cover;border-radius:10px;box-shadow:0 4px 10px #0006;border:2px solid #fff}
+.letter{max-width:560px;background:linear-gradient(#fffdf7,#fff1f8);color:var(--ink);border-radius:20px;padding:26px 24px;box-shadow:0 0 0 6px #ffd86b,0 0 60px #ff9bd2aa;text-align:center}
+.letter .msg{font:700 clamp(26px,5.5vmin,44px)/1.15 'Mountains of Christmas',serif;color:#b0306f;min-height:2.4em}
+.cert{width:min(96vw,720px);aspect-ratio:1.414;max-height:90vh;background:radial-gradient(circle at 50% 0,#fff,#fff3fb);color:var(--ink);border-radius:18px;padding:4%;text-align:center;border:10px double #e0a21c;box-shadow:0 0 0 6px #fff,0 0 70px #ffd86b;display:flex;flex-direction:column;justify-content:center;gap:1%}
+.cert .k{font:600 clamp(13px,2.2vmin,18px) 'Fredoka';letter-spacing:.06em;color:#9a5aa8}
+.cert .n{font:700 clamp(40px,9vmin,78px)/1 'Mountains of Christmas',serif;color:#a0307f}
+.cert .t{font:700 clamp(20px,4vmin,34px) 'Mountains of Christmas',serif;color:#d68a00}
+.cert .w{font-size:clamp(14px,2.4vmin,19px)}
+.trow{display:flex;gap:2vmin;justify-content:center;margin:8px 0}
+.trow div{width:clamp(44px,9vmin,72px);aspect-ratio:1;border-radius:50%;background:radial-gradient(#fff,#ffe6f4);box-shadow:0 0 14px #ffd86b;padding:6%}
+.trow img,.trow .ph{width:100%;height:100%;object-fit:contain;font-size:6px;border-radius:50%}
+.toast{position:absolute;z-index:180;left:50%;top:40%;transform:translate(-50%,-50%);font:700 clamp(40px,10vmin,90px) 'Mountains of Christmas',serif;color:#fff;text-shadow:0 0 18px #ff9bd2,0 0 40px var(--gold),0 4px 0 #a0307f;pointer-events:none;animation:toast 1.6s forwards;white-space:nowrap}
+@keyframes toast{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}20%{transform:translate(-50%,-50%) scale(1.1);opacity:1}80%{opacity:1}100%{transform:translate(-50%,-80%) scale(1);opacity:0}}
+.loading{position:absolute;inset:0;z-index:300;display:grid;place-items:center;background:#1b0f3a;text-align:center}
+.loading .bar{width:min(70vw,360px);height:16px;border-radius:10px;background:#ffffff22;overflow:hidden;margin:14px auto}
+.loading .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--gold));transition:width .2s}
+.err{position:absolute;z-index:400;left:10px;right:10px;bottom:10px;background:#fff;color:#a0003a;padding:10px;border-radius:12px;font-size:13px;display:none}
+.pcard .pimg img{object-fit:cover;border-radius:24px;box-shadow:0 0 0 4px #fff,0 0 20px #ff9bd2}
+#titleBg,#chooseBg{background-position:50% 40%}
+
+.hud .trow{align-items:center;margin:0 auto;gap:6px}
+.hud .trow div{flex:none;width:clamp(36px,8vmin,56px);height:clamp(36px,8vmin,56px)}
+.trow div:not(:has(img)) .ph,.hud .trow .ph{font-size:0}
+.choose h2{margin-top:56px}
+#chooseBg::after{content:"";position:absolute;inset:0;background:linear-gradient(#1b0f3a66,#1b0f3a22 40%,#1b0f3a55)}
+.pcard b,.pcard small,.pcard .prog{position:relative;z-index:1}
+.pcard .pimg{inset:5% 5% 27%}
+.pcard .pimg img{object-position:50% 20%}
+.node{width:calc(var(--u)*14);min-width:64px}
+.node.mini{width:44px;min-width:44px}.node.mini .num{font-size:22px}.node.mini .lbl{font-size:11px;width:120px}
+#rotate{position:absolute;inset:0;z-index:500;display:none;place-items:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 40%,#6b3fa8,#1b0f3a)}
+#rotate svg{animation:rot 2s ease-in-out infinite}
+@keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+.ovlumi{position:absolute;left:-14px;bottom:-18px;width:clamp(90px,24vmin,150px);pointer-events:none;filter:drop-shadow(0 6px 8px #0005);animation:tspin 2.4s ease-in-out infinite}
+.lock{width:64px;height:64px;margin:0 auto 4px;transition:transform .3s}
+.lock svg{width:100%;height:100%;overflow:visible}.lock .shackle{transition:transform .5s;transform-origin:44px 30px}
+.lock.open .shackle{transform:translateY(-8px) rotate(25deg)}.lock.open{transform:scale(1.15)}
+.lock.shake{animation:cbad .5s}
+.code span.cur{border-color:#ff6fb5;box-shadow:0 0 0 3px #ffd6ec}
+.keys button.word{font-size:18px}
+.confirm{display:flex;margin:14px auto 0}.confirm:disabled{opacity:.45;filter:grayscale(.5)}
+.stage-btn{position:absolute;z-index:96}
+/* ===== Rainbow Christmas revision ===== */
+.tray{position:absolute;z-index:90;left:50%;transform:translateX(-50%);bottom:12%;display:flex;gap:8px;padding:8px 10px;border-radius:26px;background:#2a124ad8;box-shadow:0 0 18px #b58cff88;max-width:96%;overflow-x:auto;scrollbar-width:none}
+.tray::-webkit-scrollbar{display:none}
+.chip{flex:none;width:clamp(52px,12vmin,72px);height:clamp(52px,12vmin,72px);border-radius:18px;background:#ffffffe6;padding:6%;box-shadow:0 3px 0 #b78ad0;transition:transform .2s}
+.chip.swatch{border:4px solid #fff}
+.chip.sel{transform:translateY(-4px) scale(1.06);box-shadow:0 0 0 4px var(--gold),0 6px 0 #b78ad0}
+.dress-tray .chip{width:clamp(60px,14vmin,84px);height:clamp(72px,17vmin,100px)}
+.say-pop{position:absolute;z-index:170;transform:translate(-50%,-110%);background:#fffaf5;color:var(--ink);font:600 15px/1.2 'Fredoka';padding:8px 12px;border-radius:16px;box-shadow:0 4px 0 #e7b6dd;white-space:nowrap;pointer-events:none;animation:sp 1.9s forwards}
+@keyframes sp{0%{opacity:0;transform:translate(-50%,-80%) scale(.6)}12%{opacity:1;transform:translate(-50%,-115%) scale(1)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-140%)}}
+.think{position:absolute;right:-6%;top:-10%;width:34%;aspect-ratio:1;border-radius:50%;background:#fff;color:#a0307f;font:700 calc(var(--u)*4)/1 'Fredoka';display:grid;place-items:center;box-shadow:0 3px 0 #e7b6dd;animation:flt 2s ease-in-out infinite}
+.think.love{color:#ff4d8d}
+.nom{animation:nom .9s}@keyframes nom{20%,60%{transform:translate(-50%,-50%) scale(1.08,.92)}40%,80%{transform:translate(-50%,-50%) scale(.94,1.06)}}
+.twirl{animation:twirl .7s}@keyframes twirl{50%{transform:translate(-50%,-50%) rotateY(180deg) scale(1.05)}}
+.spin{animation:spin 1s}@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.shiver{animation:shiver .25s infinite}@keyframes shiver{50%{transform:translate(-51%,-50%)}}
+.fheart{position:absolute;bottom:60%;color:#ff4d8d;font-size:calc(var(--u)*5);animation:fh 1.4s ease-out forwards;pointer-events:none;text-shadow:0 0 6px #fff}
+@keyframes fh{to{transform:translateY(-140%) scale(1.4);opacity:0}}
+/* toy phone */
+.phone{position:absolute;z-index:40;left:50%;top:44%;transform:translate(-50%,-50%);width:min(70vw,300px,44vh);aspect-ratio:9/17;border-radius:40px;background:linear-gradient(145deg,#ff9bd2,#c86bff);padding:12px;box-shadow:0 14px 40px #4b2380aa,inset 0 0 0 4px #fff8}
+.phone.ringing{animation:ringy .5s infinite}@keyframes ringy{25%{transform:translate(-50%,-50%) rotate(-4deg)}75%{transform:translate(-50%,-50%) rotate(4deg)}}
+.phone .scr{height:100%;border-radius:30px;background:linear-gradient(#2b1b5e,#6b3fa8);display:flex;flex-direction:column;align-items:center;padding:10% 8% 7%;gap:3%}
+.phone .who{display:flex;flex-direction:column;align-items:center;gap:2px;color:#fff}
+.phone .ava{width:42%;aspect-ratio:1;border-radius:50%;overflow:hidden;border:4px solid var(--gold);background:#fff;box-shadow:0 0 18px #ffd86b;position:relative}
+.phone .who b{font-size:20px}.phone .who small{opacity:.8;font-size:13px}
+.phone .disp{height:24px;color:#ffd86b;font:700 20px 'Fredoka';letter-spacing:3px}
+.phone .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;width:100%}
+.phone .pad button{aspect-ratio:1.5;border-radius:14px;background:#ffffff26;color:#fff;font:700 20px 'Fredoka'}
+.phone .pad button:active{background:#ffffff66}
+.phone .acts{display:flex;gap:30%;margin-top:auto}
+.phone .acts button{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;position:relative}
+.phone .acts svg{width:28px;height:28px;fill:#fff}
+.phone .ans{background:#34c759;box-shadow:0 4px 0 #1e8c3a}.phone .end{background:#ff3b30;box-shadow:0 4px 0 #b0201a}.phone .end svg{transform:rotate(135deg)}
+.phone .hint::after{inset:-14%}
+/* letter matching + classroom */
+.spell{position:absolute;z-index:30;left:50%;top:36%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:10px;background:#fffaf5ee;border-radius:30px;padding:16px 22px;box-shadow:0 6px 0 #e7b6dd,0 0 30px #fff8}
+.spell .pic{width:clamp(110px,26vmin,170px);aspect-ratio:1}
+.spell .ref,.spell .blanks{display:flex;gap:8px}
+.spell span{width:clamp(46px,11vmin,64px);height:clamp(52px,12vmin,72px);border-radius:14px;display:grid;place-items:center;font:700 clamp(30px,7vmin,44px) 'Fredoka';color:#a0307f;background:#fff;border:3px solid #e7b6dd}
+.spell .ref span{background:#f3e6ff;border-color:#d7b8ff;color:#7b2f8f;font-size:clamp(24px,5vmin,32px);height:clamp(42px,9vmin,54px)}
+.spell .ref span.glowL{box-shadow:0 0 0 4px var(--gold);animation:blink 1.2s infinite}
+.spell .gap{border-style:dashed;background:#fff6c9}.spell .filled{background:#d9ffe6;border-color:#5fd38a;border-style:solid}
+.tile{width:clamp(64px,15vmin,88px);height:clamp(64px,15vmin,88px);border-radius:20px;background:linear-gradient(#ffb8de,#c86bff);color:#fff;font:700 clamp(36px,8vmin,50px)/1 'Fredoka';display:grid;place-items:center;box-shadow:0 6px 0 #7b2f8f;text-shadow:0 2px 0 #7b2f8f;z-index:35}
+.board{position:absolute;z-index:20;left:50%;top:max(130px,17%);transform:translateX(-50%);width:min(92%,620px);border-radius:18px;background:#25604a;border:10px solid #b9824a;box-shadow:0 8px 0 #7a5228,0 0 30px #0006;padding:10px 12px 12px;color:#fff;text-align:center}
+.board .ttl{font:700 18px 'Fredoka';opacity:.85}
+.board .word{display:flex;gap:6px;justify-content:center;margin:10px 0;flex-wrap:wrap}
+.board .word span{width:clamp(36px,9vmin,52px);height:clamp(44px,11vmin,60px);border-bottom:4px solid #fff;font:700 clamp(28px,7vmin,40px)/1.3 'Fredoka';color:#fff}
+.board .word span.gap{border-bottom-color:#ffd86b;background:#ffffff14;border-radius:8px 8px 0 0}
+.board .word span.filled{color:#ffd86b}
+.board .peek{display:flex;gap:10px;justify-content:center}
+.mini{min-height:40px;padding:4px 16px;border-radius:20px;background:#ffffff26;color:#fff;font:600 16px 'Fredoka'}
+.pupil{transition:left .5s,top .5s}
+.artwrap{position:absolute;z-index:30;left:50%;top:44%;transform:translate(-50%,-50%);width:min(86vw,52vh,440px);aspect-ratio:1;border-radius:18px;background:#fff;padding:8px;box-shadow:0 0 0 6px #ffd86b,0 10px 30px #0005;transition:all .6s}
+.artwrap canvas{width:100%;height:100%;display:block;border-radius:12px;touch-action:none}
+.artwrap.small{width:min(40vw,24vh,200px);top:30%}
+.palette button.sel{transform:scale(1.2);box-shadow:0 0 0 4px var(--gold)}
+/* sisterhood heart + magic lock */
+.heartframe{z-index:20;border-radius:24px}
+.heartframe .ghost{position:absolute;inset:0;background-size:contain;background-repeat:no-repeat;background-position:center;opacity:.18;filter:grayscale(1) brightness(2)}
+.heartframe .hslot{position:absolute;inset:0;background:#ffffff14;outline:2px dashed #fff8}
+.heartframe .pimg,.hpiece .pimg{position:absolute;inset:0;background-size:contain;background-repeat:no-repeat;background-position:center}
+.heartframe.whole{animation:beat 1s ease-in-out 3;filter:drop-shadow(0 0 20px #ff9bd2) drop-shadow(0 0 40px #ffd86b)}
+@keyframes beat{50%{transform:translate(-50%,-50%) scale(1.08)}}
+.hpiece{filter:drop-shadow(0 4px 6px #0005)}
+.hlabel{position:absolute;transform:translate(-50%,-50%);font:700 clamp(12px,2.6vmin,16px) 'Fredoka';color:#fff;text-shadow:0 0 4px #a0307f,0 2px 0 #a0307f;white-space:nowrap;pointer-events:none;z-index:2}
+.portrait-ring>img{border-radius:22px;object-fit:cover!important;border:4px solid #fff;box-shadow:0 0 20px #ff9bd2}
+.maglock{z-index:20;width:min(70vw,44vh,360px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff6c9 0 18%,#ffd86b 19% 24%,#ffffff22 25% 60%,#ffd86b55 61% 63%,transparent 64%);box-shadow:0 0 40px #ffd86b88;transition:transform 1s,filter 1s}
+.maglock::before{content:"";position:absolute;left:50%;top:50%;width:22%;height:22%;transform:translate(-50%,-50%);background:#e0a21c;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.maglock.open{transform:translate(-50%,-50%) scale(1.15) rotate(90deg);filter:brightness(1.5) drop-shadow(0 0 30px #fff)}
+.sock{position:absolute;width:24%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#ffffff30;border:3px dashed #fff;display:grid;place-items:center}
+.sock.lit{background:radial-gradient(#fff,#ffd6ec);border-style:solid;border-color:var(--gold);box-shadow:0 0 20px #ffd86b}
+#rainbowArc{position:absolute;z-index:3;left:50%;top:6%;width:min(140vw,900px);aspect-ratio:2;transform:translateX(-50%);border-radius:50% 50% 0 0/100% 100% 0 0;background:radial-gradient(circle at 50% 100%,transparent 54%,#a259ff 54.5% 58%,#3fb6ff 58% 62%,#4cd964 62% 66%,#ffd23f 66% 70%,#ff9f1c 70% 74%,#ff4d4d 74% 78%,transparent 78.5%);opacity:0;transition:opacity 1.5s;pointer-events:none;-webkit-mask:linear-gradient(#000 60%,transparent);mask:linear-gradient(#000 60%,transparent)}
+#rainbowArc.on{opacity:.75}
+/* finale */
+.fin-scene{display:grid;gap:12px;justify-items:center;text-align:center;max-width:560px}
+.fin-scene .pair{display:flex;gap:4vmin;align-items:flex-end;justify-content:center}
+.fin-scene .pair div{width:clamp(80px,22vmin,140px);aspect-ratio:1}
+.fin-scene .pair img,.fin-scene .pair .ph{width:100%;height:100%;object-fit:contain}
+.fin-scene .lines{font:700 clamp(28px,6vmin,44px)/1.15 'Mountains of Christmas',serif;color:#fff;text-shadow:0 0 14px #ff9bd2,0 3px 0 #a0307f}
+.letter .msg.long{font:600 clamp(17px,2.8vmin,21px)/1.5 'Fredoka';color:var(--ink);text-align:left;max-height:56vh;overflow:auto;min-height:0}
+.letter .msg.long p{margin:0 0 8px}
+@media print{body *{visibility:hidden}#cert,#cert *{visibility:visible}#cert{position:fixed;inset:0;margin:auto}}

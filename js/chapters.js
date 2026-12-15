@@ -1,0 +1,597 @@
+/* ===== The five chapters — Magical Rainbow Christmas ===== */
+(function () {
+  const E = window.G, C = window.CONFIG, wait = E.wait;
+  const P = (lx, ly, px, py) => (E.land() ? { x: lx, y: ly } : { x: px, y: py });
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const until = test => new Promise(r => { const t = setInterval(() => { if (test()) { clearInterval(t); r(); } }, 120); });
+  const inv = () => document.getElementById("inv");
+  const pic = (k, css) => { const p = E.pic(k); p.style.cssText = css || "width:100%;height:100%;object-fit:contain"; return p; };
+  E.invAdd = function (key, colour) {
+    const s = document.createElement("div"); s.className = "slot pop";
+    if (colour) { const o = document.createElement("div"); o.className = "orb"; o.style.background = colour; o.style.color = colour; s.appendChild(o); }
+    else s.appendChild(E.pic(key));
+    inv().appendChild(s); return s;
+  };
+  const comp = () => E.P().companion;                       // "rabbit" | "elephant"
+  const compSad = () => comp() === "rabbit" ? "rabbit_sad" : "elephant_sad";
+  const compHappy = () => comp() === "rabbit" ? "animal_rabbit" : "elephant_happy";
+  const swapPic = (el, key) => { el.innerHTML = ""; el.appendChild(pic(key)); };
+  /* put an accessory on a host element at a % anchor; same slot replaces the old one */
+  function wear(host, slot, key, [x, y, w] = []) {
+    const old = host.querySelector(`[data-slot="${slot}"]`); if (old) old.remove();
+    if (!key) return;
+    const d = document.createElement("div"); d.className = "pop"; d.dataset.slot = slot; d.dataset.key = key;
+    Object.assign(d.style, { position: "absolute", left: x + "%", top: y + "%", width: w + "%", height: w + "%", transform: "translate(-50%,-50%)", pointerEvents: "none", zIndex: 2 });
+    d.appendChild(pic(key)); host.appendChild(d);
+  }
+  /* a row of tappable choice chips along the bottom */
+  function tray(items, onPick, opt = {}) {
+    const t = document.createElement("div"); t.className = "tray";
+    if (opt.bottom) t.style.bottom = opt.bottom;
+    items.forEach(it => {
+      const b = document.createElement("button"); b.className = "chip"; b.dataset.ok = "1"; b.dataset.key = it.key || "";
+      if (it.colour) { b.style.background = it.colour; b.classList.add("swatch"); }
+      else b.appendChild(pic(it.key));
+      b.setAttribute("aria-label", it.label || it.key || "choice");
+      b.onclick = () => { E.unlock(); E.idlePing(); E.sfx("pop"); t.querySelectorAll(".chip").forEach(c => c.dataset.group === it.group && c.classList.remove("sel")); b.dataset.group = it.group || ""; b.classList.add("sel"); onPick(it, b); };
+      b.dataset.group = it.group || ""; t.appendChild(b);
+    });
+    E.layer.appendChild(t); return t;
+  }
+
+  /* ================= Chapter 1 — The Lost Rainbow ================= */
+  async function ch1() {
+    const p = E.P(), L = E.lumi, bg = E.bgEl;
+    bg.style.filter = "grayscale(1) brightness(.85)";
+    const snow = E.obj("snowman_sad", { x: 56, y: 44, w: 44, h: 58, cls: "float" }); snow.style.filter = "grayscale(1)";
+    const buddy = E.obj(compSad(), { x: 24, y: 58, w: 22 }); buddy.style.zIndex = 6;
+    await L.walkIn("left");
+    await E.say("lumi", "Oh no! The snowman has lost his magical colours! Let's help him!", E.V(1));
+    await E.say("snowman", "Oh dear... the Christmas rainbow has disappeared, and my whole village has turned grey!");
+    E.anim(buddy, "bounce");
+    await E.say("lumi", p.companion === "rabbit" ? "Look, {name}! A little rabbit is hopping over. Hello, little Bunny! You look a bit sad..." : "Look, {name}! A little baby elephant is waving her trunk. Hello, Ellie! You look a bit sad...");
+    await E.say(p.companion, p.companion === "rabbit" ? "Hello, Princess Sabel! Will you be my friend? I lost my favourite scarf in the snow..." : "Hello, Princess Sarah! Will you be my friend? I lost my favourite pink ribbon in the snow...");
+    await E.say("lumi", "Let's bring back the rainbow first. Then we'll help our new friend!");
+
+    /* --- mission 1: collect the rainbow colours --- */
+    E.task("crystal_colour", "Tap the 6 rainbow colours!");
+    const COLS = [["#ff4d4d", "red"], ["#ff9f1c", "orange"], ["#ffd23f", "yellow"], ["#4cd964", "green"], ["#3fb6ff", "blue"], ["#a259ff", "purple"]];
+    const spots = shuffle([P(12, 34, 12, 30), P(88, 32, 88, 28), P(20, 70, 14, 74), P(80, 68, 86, 72), P(40, 26, 30, 20), P(64, 74, 66, 86)]);
+    let got = 0; const orbs = COLS.map(([c, n], i) => {
+      const s = spots[i], o = document.createElement("div"); o.className = "obj orb float tap"; o.dataset.ok = "1";
+      Object.assign(o.style, { left: s.x + "%", top: s.y + "%", width: "calc(var(--u)*9)", height: "calc(var(--u)*9)", background: c, color: c, animationDelay: i * .4 + "s", zIndex: 30 });
+      E.layer.appendChild(o);
+      const tw = setInterval(() => o.isConnected ? E.sparkleAt(s.x, s.y, 1) : clearInterval(tw), 500);
+      E.tap(o, async () => {
+        if (o._got) return; o._got = true; E.yay(o); const sp = E.pos(snow); await E.fly(o, sp.x, sp.y, 650, .3); o.remove(); E.invAdd(null, c);
+        got++; const g = 1 - got / 6; snow.style.filter = `grayscale(${g})`; bg.style.filter = `grayscale(${g}) brightness(${.85 + got * .025})`; E.burst(snow, 12);
+      });
+      return o;
+    });
+    E.hintTarget = () => orbs.find(o => !o._got); E.idlePing();
+    await until(() => got === 6);
+    await E.challengeDone(1, "Rainbow!");
+    inv().innerHTML = "";
+
+    /* --- mission 2: find the companion's lost accessory --- */
+    const lost = p.companion === "rabbit" ? "deco_scarf" : "acc_bow_pink";
+    await E.say("lumi", `The colours are back! Now let's find ${p.companionName}'s ${p.companion === "rabbit" ? "scarf" : "ribbon"}. Tap the snowy bushes to look behind them!`);
+    E.task(lost, p.companion === "rabbit" ? "Find Bunny's scarf!" : "Find Ellie's ribbon!");
+    const hideAt = Math.floor(Math.random() * 3); let found = null;
+    const bushes = [P(38, 72, 26, 78), P(60, 76, 52, 82), P(82, 72, 78, 78)].map((s, i) => {
+      const b = E.obj("snowbush", { x: s.x, y: s.y, w: 20, h: 15, cls: "tap" }); b.style.zIndex = 8; b.dataset.ok = i === hideAt ? "1" : "";
+      E.tap(b, async () => {
+        if (found || b._looked) return; b._looked = true; E.anim(b, "wiggle", 520); E.sparkleAt(s.x, s.y - 4, 8); E.sfx("boing");
+        if (i === hideAt) {
+          found = E.obj(lost, { x: s.x, y: s.y - 9, w: 13, cls: "pop glow" }); found.style.zIndex = 30; found.dataset.ok = "1"; E.yay(found);
+          await E.say("lumi", "You found it! Now give it back to your friend. Drag it, or just tap it!");
+          E.drag(found, { zones: [{ el: buddy, onDrop: giveBack }], auto: () => ({ el: buddy, onDrop: giveBack }) });
+        } else { E.sfx("soft"); await wait(300); E.toastSmall(b, "Not here!"); }
+      });
+      return b;
+    });
+    let returned = false;
+    function giveBack() { found.remove(); swapPic(buddy, compHappy()); E.anim(buddy, "bounce"); E.burst(buddy, 30); returned = true; }
+    E.hintTarget = () => found && found.isConnected ? found : bushes.find(b => !b._looked); E.idlePing();
+    await until(() => returned);
+    bushes.forEach(b => b.remove());
+    await E.challengeDone(2, "Best friends!");
+    await E.say(p.companion, p.companion === "rabbit" ? "Yay! My scarf! Thank you, Sabel darling! I'll hop along with you all the way!" : "Yay! My ribbon! Thank you, Baobei Sarah! I'll come with you on the whole adventure!");
+
+    /* --- mission 3: decorate the snowman any way she likes --- */
+    E.fly(buddy, 14, E.land() ? 66 : 70, 600); E.lumi.side("right");
+    await E.say("lumi", "Now let's dress up the snowman! Tap anything you like to put it on him. Tap again to swap. There's no wrong way!");
+    E.task("deco_hat", "Dress the snowman your way!");
+    snow.classList.remove("float");
+    const SLOTS = { head: [50, 3, 48], ears: [50, 16, 84], nose: [57, 31, 18], neck: [50, 47, 60], body: [50, 73, 22] };
+    const items = [["deco_hat", "head"], ["deco_tophat", "head"], ["deco_earmuffs", "ears"], ["deco_carrot", "nose"], ["deco_scarf", "neck"], ["deco_scarf_rainbow", "neck"], ["deco_buttons", "body"]];
+    let dressed = new Set();
+    tray(items.map(([key, slot]) => ({ key, group: slot })), it => {
+      const on = snow.querySelector(`[data-slot="${it.group}"]`);
+      if (on && on.dataset.key === it.key) { wear(snow, it.group, null); dressed.delete(it.group); }
+      else { wear(snow, it.group, it.key, SLOTS[it.group]); dressed.add(it.group); E.burst(snow, 10); E.anim(snow, "bounce"); }
+    });
+    let finished = false, btn = null;
+    const chk = setInterval(() => { if (dressed.size >= 3 && !btn) btn = E.button("He looks great! ✓", () => { finished = true; }); }, 300);
+    E.hintTarget = () => btn || document.querySelector(".tray .chip"); E.idlePing();
+    await until(() => finished); clearInterval(chk); btn.remove(); document.querySelector(".tray").remove();
+    if (E.has("snowman_plain_happy")) { const keep = [...snow.querySelectorAll("[data-slot]")]; swapPic(snow, "snowman_plain_happy"); keep.forEach(k => snow.appendChild(k)); }
+    snow.style.filter = ""; bg.style.filter = "saturate(1.1)"; E.anim(snow, "bounce"); E.burst(snow, 50); E.confetti(80);
+    await E.challengeDone(3, "So stylish!");
+    await E.say("snowman2", "I'm the most colourful snowman in the whole village! Thank you, Princess {name}! Please take the Crystal of Colour.");
+    L.side("left");
+  }
+
+  /* ================= Chapter 2 — The Enchanted Christmas Picnic ================= */
+  async function ch2() {
+    const p = E.P(), L = E.lumi;
+    const buddy = E.obj(compHappy(), { x: 18, y: 62, w: 20 }); buddy.style.zIndex = 6;
+    await L.walkIn("left");
+    await E.say("lumi", "Welcome to the enchanted forest! Listen... can you hear tummies rumbling?");
+    await E.say("fox", "Grrrumble! Oh, excuse me! We forest animals haven't eaten all day...");
+    await E.say("lumi", "Let's make a magical Christmas picnic and share it with everyone! First, find the yummy food hiding in the forest.");
+
+    /* --- mission 1: explore and collect --- */
+    E.task("basket", "Find all the yummy food!");
+    const spots = shuffle([P(10, 30, 14, 26), P(30, 26, 44, 22), P(52, 32, 84, 30), P(88, 28, 16, 50), P(22, 58, 82, 52), P(78, 60, 50, 62)]);
+    let got = 0; const fels = p.picnic.map((f, i) => {
+      const s = spots[i % spots.length], el = E.obj("food_" + f, { x: s.x, y: s.y, w: 17, cls: "float tap" }); el.style.zIndex = 20; el.style.opacity = ".9"; el.dataset.ok = "1"; el.style.animationDelay = i * .3 + "s";
+      E.tap(el, async () => { if (el._got) return; el._got = true; E.yay(el); await E.fly(el, 50, 94, 600, .3); el.remove(); E.invAdd("food_" + f); got++; });
+      return el;
+    });
+    E.hintTarget = () => fels.find(e => !e._got); E.idlePing();
+    await until(() => got === p.picnic.length);
+    await E.challengeDone(1, "Found it all!");
+
+    /* --- mission 2: pack the picnic basket --- */
+    inv().innerHTML = "";
+    await E.say("lumi", "Now let's pack our picnic basket! Drag each food into the basket, or just tap it.");
+    E.task("basket", "Pack the picnic basket!");
+    const bp = P(50, 48, 50, 44); const basket = E.obj("basket", { x: bp.x, y: bp.y, w: 30, h: 26 }); basket.style.zIndex = 10;
+    let packed = 0;
+    const tray2 = p.picnic.map((f, i) => {
+      const n = p.picnic.length, x = E.land() ? 50 + (i - (n - 1) / 2) * 12 : 50 + (i - (n - 1) / 2) * (88 / n), el = E.obj("food_" + f, { x, y: E.land() ? 82 : 76, w: 15, cls: "pop" });
+      el.style.zIndex = 30; el.dataset.ok = "1";
+      const drop = () => { el.remove(); packed++; E.yay(basket); E.anim(basket, "bounce"); };
+      E.drag(el, { zones: [{ el: basket, onDrop: drop }], auto: () => ({ el: basket, onDrop: drop }) });
+      return el;
+    });
+    E.hintTarget = () => tray2.find(e => e.isConnected); E.idlePing();
+    await until(() => packed === p.picnic.length);
+    E.burst(basket, 40);
+    await E.challengeDone(2, "Picnic ready!");
+
+    /* --- mission 3: share with the hungry animals --- */
+    await E.say("lumi", "Here come our hungry friends! Tap a food, then tap an animal to share it. Everyone gets a treat!");
+    E.task("food_" + p.picnic[0], "Share food with every animal!");
+    E.fly(basket, E.land() ? 50 : 50, E.land() ? 78 : 80, 500, .8);
+    const guests = [["animal_fox", "Little Fox", P(26, 34, 22, 30)], ["animal_owl", "Owl", P(74, 30, 78, 26)], ["pip_sad", "Little Fawn", P(28, 58, 24, 54)], [compHappy(), p.companionName, P(72, 58, 76, 54)]];
+    let fed = 0, chosen = null;
+    const gEls = guests.map(([k, name, s]) => {
+      const g = E.obj(k, { x: s.x, y: s.y, w: 20, cls: "pop tap" }); g.style.zIndex = 12; g.dataset.ok = "1";
+      const bub = document.createElement("div"); bub.className = "think"; bub.textContent = "?"; g.appendChild(bub);
+      E.tap(g, async () => {
+        if (g._fed) { E.anim(g, "wiggle", 400); return; }
+        if (!chosen) { E.anim(g, "wiggle", 400); E.toastSmall(g, "Pick a food first!"); return; }
+        const f = chosen; chosen = null; document.querySelectorAll(".tray .chip.sel").forEach(c => c.classList.remove("sel"));
+        const fl = E.obj("food_" + f, { x: 50, y: 80, w: 12 }); fl.style.zIndex = 40; await E.fly(fl, s.x, s.y, 500, .6); fl.remove();
+        g._fed = true; g.dataset.ok = ""; bub.textContent = "♥"; bub.classList.add("love"); fed++;
+        if (k === "pip_sad") swapPic(g, "pip_happy"), g.appendChild(bub);
+        E.sfx("pop"); E.anim(g, "nom", 900); E.burst(g, 16);
+        E.toastSmall(g, ["Nom nom nom!", "Yummy!", "Thank you!", "Mmm, delicious!"][fed % 4]);
+      });
+      return g;
+    });
+    buddy.remove();
+    tray(p.picnic.map(f => ({ key: "food_" + f, group: "food" })), it => { chosen = it.key.replace("food_", ""); });
+    E.hintTarget = () => chosen ? gEls.find(g => !g._fed) : document.querySelector(".tray .chip"); E.idlePing();
+    await until(() => fed === 4);
+    document.querySelector(".tray").remove();
+    gEls.forEach(g => E.anim(g, "bounce")); E.confetti(90);
+    await E.challengeDone(3, "Sharing is caring!");
+    await E.say("fox", "That was the best Christmas picnic ever! You have such a kind heart, Princess {name}.");
+    await E.say("lumi", "When we share, everyone's tummy AND heart feels warm. Look! Your kindness made a magical treasure!");
+  }
+
+  /* ================= Chapter 3 — Santa's Magical Toy Workshop ================= */
+  async function ch3() {
+    const p = E.P(), L = E.lumi;
+    await L.walkIn("left");
+    await E.say("lumi", "Welcome to Santa's magical toy workshop! Every toy here is waiting for a special princess.");
+    if (p.route === "sabel") await sabelRoute(p); else await sarahRoute(p);
+    await E.say("lumi", "What a wonderful time in the workshop! Santa left you something shiny...");
+  }
+
+  /* ----- Sabel: toy phone, present wrapping, letter matching ----- */
+  async function sabelRoute(p) {
+    const L = E.lumi;
+    await E.say("lumi", "Ooh, what's that sound? Ring ring! A magical toy phone! I wonder who's calling?");
+    E.lumi.side("right");
+    /* mission 1: interactive toy phone */
+    E.task("lumi_face", "Answer the phone!");
+    const ph = document.createElement("div"); ph.className = "phone pop";
+    ph.innerHTML = `<div class="scr"><div class="who"><div class="ava"></div><b>Lumi</b><small class="st">is calling you...</small></div><div class="disp"></div>
+      <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, "★", 0, "♥"].map(k => `<button data-k="${k}">${k}</button>`).join("")}</div>
+      <div class="acts"><button class="ans" aria-label="Answer"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.6a1 1 0 0 1-.25 1z"/></svg></button><button class="end" aria-label="End call"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.6a1 1 0 0 1-.25 1z"/></svg></button></div></div>`;
+    E.layer.appendChild(ph);
+    const ava = ph.querySelector(".ava"), st = ph.querySelector(".st"), disp = ph.querySelector(".disp"), ans = ph.querySelector(".ans"), end = ph.querySelector(".end");
+    const face = k => { ava.innerHTML = ""; ava.appendChild(pic(E.has(k) ? k : "lumi_face", "width:100%;height:100%;object-fit:cover;object-position:50% 20%")); };
+    face("lumi_idle");
+    let state = "ringing", ringT = null, calls = 0, dial = "";
+    const ring = () => { clearInterval(ringT); ph.classList.add("ringing"); ringT = setInterval(() => { E.sfx("ring"); }, 1300); E.sfx("ring"); };
+    const stopRing = () => { clearInterval(ringT); ph.classList.remove("ringing"); };
+    ring(); ans.dataset.ok = "1"; ans.classList.add("hint");
+    const FACES = ["lumi_cheer", "lumi_wink", "lumi_think", "lumi_happy", "lumi_talk"];
+    ph.querySelectorAll(".pad button").forEach((b, i) => b.onclick = () => {
+      E.unlock(); E.idlePing(); E.sfx("tone" + (i % 12)); dial = (dial + b.dataset.k).slice(-8); disp.textContent = dial;
+      if (state === "talking") { face(FACES[Math.floor(Math.random() * FACES.length)]); E.toastSmall(ava, ["Hehehe!", "Boop!", "Silly!", "Peekaboo!", "Wheee!"][i % 5]); }
+    });
+    ans.onclick = async () => {
+      E.unlock(); E.idlePing(); ans.classList.remove("hint");
+      if (state === "ringing") {
+        stopRing(); state = "talking"; calls++; st.textContent = "on the phone"; face("lumi_cheer"); E.sfx("pop");
+        if (calls === 1) {
+          await E.say("lumi", "Hello, Sabel darling! Hehehe! I heard you LOVE toy phones. Press the number buttons... I'll make funny faces!");
+          E.task("lumi_face", "Press the numbers, then hang up!"); end.dataset.ok = "1"; end.classList.add("hint");
+        } else {
+          await E.say("lumi", "Hello again, my little princess! I have a secret mission for you: help me wrap a magical present! Hang up and let's go!");
+          end.dataset.ok = "1"; end.classList.add("hint");
+        }
+      } else if (state === "idle" && dial.length) {             // call Lumi back
+        st.textContent = "calling Lumi..."; state = "dialing"; E.sfx("ring"); await wait(1200); state = "ringing"; ans.onclick();
+      }
+    };
+    end.onclick = async () => {
+      E.unlock(); E.idlePing(); end.classList.remove("hint"); end.dataset.ok = "";
+      if (state !== "talking") return;
+      state = "idle"; st.textContent = calls < 2 ? "Bye-bye!" : "Call ended"; face("lumi_idle"); E.sfx("soft"); disp.textContent = ""; dial = "";
+      if (calls === 1) { await wait(1500); st.textContent = "is calling you..."; state = "ringing"; ring(); ans.classList.add("hint"); ans.dataset.ok = "1"; }
+    };
+    E.hintTarget = () => ph.querySelector(".hint") || ph.querySelector(".pad button"); E.idlePing();
+    await until(() => calls >= 2 && state === "idle");
+    await wait(600); ph.remove();
+    await E.challengeDone(1, "Ring ring!");
+
+    /* mission 2: wrap and decorate a present */
+    await E.say("lumi", "Let's wrap a present for Santa's sleigh! Pick a paper colour, a bow and some stickers. Mix them any way you like!");
+    E.task("present_white", "Decorate your present!");
+    const box = E.obj("present_white", { x: 50, y: E.land() ? 42 : 40, w: 46, cls: "pop" }); box.style.zIndex = 10;
+    const tint = document.createElement("div"); tint.className = "tint"; if (E.has("present_white")) tint.style.webkitMaskImage = tint.style.maskImage = "url(assets/present_white.png)"; box.appendChild(tint);
+    const RB = "linear-gradient(135deg,#ff4d4d,#ff9f1c,#ffd23f,#4cd964,#3fb6ff,#a259ff)";
+    let papered = false, extras = 0, stickerN = 0;
+    const SPOT = [[30, 62], [68, 66], [44, 80], [74, 44], [26, 40], [58, 52]];
+    tray([{ colour: "#a259ff", group: "paper", label: "Purple" }, { colour: "#ff6fb5", group: "paper", label: "Pink" }, { colour: RB, group: "paper", label: "Rainbow" }, { colour: "#ffd23f", group: "paper", label: "Gold" }, { colour: "#3fb6ff", group: "paper", label: "Blue" }], it => { tint.style.background = it.colour; papered = true; E.burst(box, 12); E.anim(box, "bounce"); }, { bottom: E.land() ? "24%" : "26%" });
+    const t2 = tray([{ key: "acc_bow_purple", group: "bow" }, { key: "acc_bow_pink", group: "bow" }, { key: "acc_bow_rainbow", group: "bow" }, { key: "stk_star", group: "s1" }, { key: "stk_heart", group: "s2" }, { key: "orn_star", group: "s3" }], it => {
+      if (it.group === "bow") wear(box, "bow", it.key, [50, 14, 46]);
+      else { wear(box, "st" + (stickerN % SPOT.length), it.key, [...SPOT[stickerN % SPOT.length], 18]); stickerN++; }
+      extras++; E.sfx("sparkle"); E.burst(box, 10);
+    });
+    t2.style.bottom = E.land() ? "10%" : "13%";
+    let done = false, btn = null;
+    const chk = setInterval(() => { if (papered && extras >= 2 && !btn) btn = E.button("All wrapped! ✓", () => { done = true; }, { bottom: "40%" }); }, 300);
+    E.hintTarget = () => btn || document.querySelector(".tray .chip"); E.idlePing();
+    await until(() => done); clearInterval(chk); btn.remove(); document.querySelectorAll(".tray").forEach(t => t.remove());
+    E.anim(box, "bounce"); E.burst(box, 50);
+    await E.challengeDone(2, "Beautiful present!");
+    await E.fly(box, 82, 22, 700, .4); box.remove();
+
+    /* mission 3: picture letter matching */
+    await E.say("lumi", "Last one! Look at the picture and the word. One letter is missing. Find the same letter and put it in the empty box!");
+    for (const w of p.letterWords) await letterRound(w);
+    await E.challengeDone(3, "Super speller!");
+  }
+
+  async function letterRound(w) {
+    E.task(w.pic, "Find the missing letter!");
+    const wrap = document.createElement("div"); wrap.className = "spell pop";
+    const big = document.createElement("div"); big.className = "pic"; big.appendChild(pic(w.pic)); wrap.appendChild(big);
+    const ref = document.createElement("div"); ref.className = "ref"; ref.innerHTML = [...w.word].map(c => `<span>${c}</span>`).join(""); wrap.appendChild(ref);
+    const row = document.createElement("div"); row.className = "blanks";
+    [...w.word].forEach((c, i) => { const s = document.createElement("span"); if (i === w.miss) { s.className = "gap"; s.textContent = ""; } else s.textContent = c; row.appendChild(s); });
+    wrap.appendChild(row); E.layer.appendChild(wrap);
+    ref.children[w.miss].classList.add("glowL");
+    const gap = row.querySelector(".gap"), want = w.word[w.miss];
+    const pool = shuffle([want, ...shuffle("ABDEGKMNORSWZ".split("").filter(c => c !== want)).slice(0, 2)]);
+    let ok = false;
+    const tiles = pool.map((c, i) => {
+      const t = document.createElement("div"); t.className = "obj tile pop"; t.textContent = c; t.dataset.ok = c === want ? "1" : "";
+      Object.assign(t.style, { left: 50 + (i - 1) * (E.land() ? 14 : 26) + "%", top: E.land() ? "80%" : "76%" }); E.layer.appendChild(t);
+      const drop = () => { t.remove(); gap.textContent = c; gap.classList.add("filled"); ok = true; E.yay(gap); };
+      E.drag(t, { zones: [{ el: gap, accept: () => c === want, onDrop: drop }], auto: () => ({ el: gap, accept: () => c === want, onDrop: drop }), onWrong: () => { E.sfx("soft"); E.anim(t, "wiggle", 500); E.toastSmall(t, "Try another!"); } });
+      return t;
+    });
+    E.hintTarget = () => tiles.find(t => t.dataset.ok && t.isConnected); E.idlePing();
+    await until(() => ok); E.sfx("win"); await wait(1100);
+    wrap.remove(); tiles.forEach(t => t.remove());
+  }
+
+  /* ----- Sarah: doll boutique, classroom, art ----- */
+  const DOLL_SLOTS = { hair: [78, 10, 22], head: [50, 6, 42], neck: [50, 51, 20], feet: [50, 95, 34] };
+  function dollEl(x, y, w, look) {
+    const d = E.obj(look.dress || "doll_base", { x, y, w, h: w * 1.45 }); d.classList.add("doll");
+    Object.entries(look.acc || {}).forEach(([slot, key]) => wear(d, slot, key, DOLL_SLOTS[slot]));
+    return d;
+  }
+  async function sarahRoute(p) {
+    const L = E.lumi;
+    /* mission 1: doll boutique */
+    await E.say("lumi", "Baobei Sarah, welcome to the Magical Doll Boutique! This little doll is going to a Christmas party, but she needs an outfit. Can you dress her up?");
+    L.side("right");
+    E.task("doll_base", "Dress the doll any way you like!");
+    const look = { dress: "doll_base", acc: {} }; E.dollLook = look;
+    const doll = dollEl(50, E.land() ? 40 : 38, E.land() ? 30 : 40, look); doll.style.zIndex = 10;
+    let changes = 0;
+    const dresses = ["doll_pink", "doll_purple", "doll_rainbow", "doll_casual", "doll_pyjamas", "doll_base"];
+    const t1 = tray(dresses.map(k => ({ key: k, group: "dress" })), it => { look.dress = it.key; const keep = [...doll.querySelectorAll("[data-slot]")]; swapPic(doll, it.key); keep.forEach(k => doll.appendChild(k)); E.anim(doll, "twirl", 700); E.burst(doll, 14); changes++; }, { bottom: E.land() ? "24%" : "27%" });
+    t1.classList.add("dress-tray");
+    tray([["acc_bow_pink", "hair"], ["acc_bow_purple", "hair"], ["acc_bow_rainbow", "hair"], ["acc_band_pink", "head"], ["acc_band_purple", "head"], ["acc_tiara", "head"], ["acc_necklace", "neck"], ["acc_shoes_pink", "feet"], ["acc_shoes_purple", "feet"]].map(([key, group]) => ({ key, group })), it => {
+      if (look.acc[it.group] === it.key) { delete look.acc[it.group]; wear(doll, it.group, null); }
+      else { look.acc[it.group] = it.key; wear(doll, it.group, it.key, DOLL_SLOTS[it.group]); E.sfx("sparkle"); }
+      changes++;
+    }).style.bottom = E.land() ? "10%" : "13%";
+    let done = false, btn = null;
+    const chk = setInterval(() => { if (changes >= 3 && !btn) btn = E.button("She's ready! ✓", () => { done = true; }, { bottom: "42%" }); }, 300);
+    E.hintTarget = () => btn || document.querySelector(".tray .chip"); E.idlePing();
+    await until(() => done); clearInterval(chk); btn.remove(); document.querySelectorAll(".tray").forEach(t => t.remove());
+    E.anim(doll, "twirl", 1400); E.burst(doll, 60); E.confetti(80);
+    await E.say("doll", "Ta-da! I love my outfit! Thank you, Sarah! Can I come to your class too?");
+    await E.challengeDone(1, "Fashion star!");
+    doll.remove();
+
+    /* mission 2: Sarah's magical classroom */
+    await E.say("lumi", "Baobei Sarah, I heard you want to become a teacher! Your little students are waiting for you. Can you help them learn?");
+    E.bgEl.style.filter = "brightness(.9)";
+    const board = document.createElement("div"); board.className = "board pop"; board.innerHTML = `<div class="ttl">Teacher Sarah's Class</div><div class="word"></div><div class="peek"></div>`; E.layer.appendChild(board);
+    const pupils = pupilRow(look);
+    const words = p.teachWords;
+    for (let r = 0; r < words.length; r++) await teachRound(words[r], board, pupils, r);
+    await E.challengeDone(2, "Best teacher!");
+
+    /* mission 3: art with Teacher Sarah */
+    board.querySelector(".word").innerHTML = ""; board.querySelector(".peek").innerHTML = ""; board.querySelector(".ttl").textContent = "Art time!";
+    await E.say("lumi", "Art time! Teacher Sarah, colour the Christmas picture for your class. Pick a colour, then tap a space to fill it!");
+    E.task("present_white", "Colour the picture!");
+    const art = await colouring(board);
+    await E.say("lumi", "Beautiful! Now give each of your students a magic star for working so hard. Tap each one!");
+    E.task("stk_star", "Give every student a star!");
+    let starred = 0;
+    pupils.forEach(pu => { pu.dataset.ok = "1"; pu.classList.add("tap"); E.tap(pu, async () => { if (pu._star) return; pu._star = true; pu.dataset.ok = ""; const s = E.obj("stk_star", { x: 50, y: 30, w: 8 }); s.style.zIndex = 50; const pp = E.pos(pu); await E.fly(s, pp.x, pp.y - 8, 500); E.burst(pu, 16); E.anim(pu, "bounce"); starred++; E.toastSmall(pu, ["Thank you, Teacher Sarah!", "Yay, a star!", "I love art!", "Best teacher ever!"][starred % 4]); }); });
+    E.hintTarget = () => pupils.find(p => !p._star); E.idlePing();
+    await until(() => starred === pupils.length);
+    await E.challengeDone(3, "Thank you, Teacher!");
+    board.remove(); pupils.forEach(p => p.remove()); art && art.remove();
+    E.bgEl.style.filter = "";
+  }
+  function pupilRow(look) {
+    const keys = [null, "elephant_happy", "toy_bear", "toy_rabbu"]; const n = keys.length;
+    return keys.map((k, i) => {
+      const x = 50 + (i - (n - 1) / 2) * (E.land() ? 13 : 23), y = E.land() ? 84 : 86;
+      const el = k ? E.obj(k, { x, y, w: 17 }) : dollEl(x, y - 3, 13, look);
+      el.style.zIndex = 15; el.classList.add("pupil"); return el;
+    });
+  }
+  async function teachRound(word, board, pupils, r) {
+    const asker = pupils[r % pupils.length];
+    E.anim(asker, "bounce"); E.toastSmall(asker, `Teacher, how do we spell ${word}?`);
+    E.task("stk_star", `Help the class spell ${word}!`);
+    const missN = word.length <= 4 ? 1 : 2;
+    const idx = shuffle([...Array(word.length).keys()].slice(1)).slice(0, missN).sort((a, b) => a - b);
+    const wEl = board.querySelector(".word"); wEl.innerHTML = [...word].map((c, i) => `<span class="${idx.includes(i) ? "gap" : ""}">${idx.includes(i) ? "" : c}</span>`).join("");
+    const peek = board.querySelector(".peek"); peek.innerHTML = `<button class="mini">Peek</button><button class="mini">Undo</button>`;
+    const [peekB, undoB] = peek.querySelectorAll("button");
+    peekB.onclick = () => { E.unlock(); peekB.textContent = word; setTimeout(() => (peekB.textContent = "Peek"), 2200); };
+    const gaps = [...wEl.querySelectorAll(".gap")]; let filled = [];
+    const need = idx.map(i => word[i]);
+    const pool = shuffle([...need, ...shuffle("BDGHMPSTUWZ".split("").filter(c => !need.includes(c))).slice(0, 3)]);
+    const tiles = pool.map((c, i) => {
+      const t = document.createElement("button"); t.className = "obj tile pop tap"; t.textContent = c;
+      Object.assign(t.style, { left: 50 + (i - (pool.length - 1) / 2) * (E.land() ? 9 : 17) + "%", top: E.land() ? "64%" : "66%" });
+      t.dataset.ok = c === need[0] ? "1" : ""; E.layer.appendChild(t);
+      t.onclick = () => {
+        E.unlock(); E.idlePing(); const k = filled.length; if (k >= need.length || t.disabled) return;
+        if (c === need[k]) { gaps[k].textContent = c; gaps[k].classList.add("filled"); filled.push(t); t.disabled = true; t.style.opacity = ".3"; E.sfx("collect"); E.burst(gaps[k], 8); tiles.forEach(x => x.dataset.ok = x.textContent === need[k + 1] && !x.disabled ? "1" : ""); }
+        else { E.sfx("boing"); const silly = pupils[Math.floor(Math.random() * pupils.length)]; E.anim(silly, "wiggle", 600); E.toastSmall(silly, ["Hehe, that's not it!", "Oopsie! Try again!", "Silly letter!"][Math.floor(Math.random() * 3)]); E.anim(t, "wiggle", 500); }
+      };
+      return t;
+    });
+    undoB.onclick = () => { E.unlock(); const t = filled.pop(); if (!t) return; const k = filled.length; gaps[k].textContent = ""; gaps[k].classList.remove("filled"); t.disabled = false; t.style.opacity = ""; tiles.forEach(x => x.dataset.ok = x.textContent === need[k] && !x.disabled ? "1" : ""); };
+    E.hintTarget = () => tiles.find(t => t.dataset.ok === "1"); E.idlePing();
+    await until(() => filled.length === need.length);
+    wEl.querySelectorAll("span").forEach(s => s.classList.add("filled")); E.sfx("win");
+    pupils.forEach(pu => E.anim(pu, "bounce")); E.toastSmall(asker, "Yay! Thank you, Teacher Sarah!");
+    await wait(1400); tiles.forEach(t => t.remove());
+  }
+  /* tap-to-fill colouring page on a canvas */
+  async function colouring(board) {
+    const wrap = document.createElement("div"); wrap.className = "artwrap pop"; E.layer.appendChild(wrap);
+    const cv = document.createElement("canvas"); wrap.appendChild(cv); let painted = 0;
+    const RB = ["#ff4d4d", "#ff9f1c", "#ffd23f", "#4cd964", "#3fb6ff", "#a259ff", "#ff6fb5", "#8b5a2b"];
+    let col = RB[5];
+    const pal = document.createElement("div"); pal.className = "palette"; Object.assign(pal.style, { left: "4%", right: "4%", bottom: E.land() ? "3%" : "6%", zIndex: 60 });
+    RB.forEach((c, i) => { const b = document.createElement("button"); b.style.background = c; b.setAttribute("aria-label", "colour " + (i + 1)); if (i === 5) b.classList.add("sel"); b.onclick = () => { E.unlock(); col = c; pal.querySelectorAll("button").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); E.sfx("pop"); }; pal.appendChild(b); });
+    E.layer.appendChild(pal);
+    const img = new Image(); img.src = window.ASSETS.colouring_page.file;
+    const ready = await new Promise(r => { img.onload = () => r(true); img.onerror = () => r(false); });
+    const S = 600; cv.width = S; cv.height = S; const g = cv.getContext("2d", { willReadFrequently: true });
+    g.fillStyle = "#fff"; g.fillRect(0, 0, S, S);
+    if (ready) g.drawImage(img, 0, 0, S, S);
+    else { g.strokeStyle = "#333"; g.lineWidth = 6; g.beginPath(); g.moveTo(300, 60); g.lineTo(480, 470); g.lineTo(120, 470); g.closePath(); g.stroke(); g.strokeRect(260, 470, 80, 70); g.beginPath(); g.arc(300, 50, 30, 0, 7); g.stroke(); }
+    const fill = (x0, y0) => {
+      const d = g.getImageData(0, 0, S, S), a = d.data, at = (x, y) => (y * S + x) * 4, i0 = at(x0, y0);
+      if (a[i0] < 90 && a[i0 + 1] < 90 && a[i0 + 2] < 90) return false;           // tapped a line
+      const tr = [a[i0], a[i0 + 1], a[i0 + 2]], nc = [parseInt(col.slice(1, 3), 16), parseInt(col.slice(3, 5), 16), parseInt(col.slice(5, 7), 16)];
+      if (Math.abs(tr[0] - nc[0]) + Math.abs(tr[1] - nc[1]) + Math.abs(tr[2] - nc[2]) < 10) return false;
+      const same = i => Math.abs(a[i] - tr[0]) + Math.abs(a[i + 1] - tr[1]) + Math.abs(a[i + 2] - tr[2]) < 110 && !(a[i] < 90 && a[i + 1] < 90 && a[i + 2] < 90);
+      const st = [[x0, y0]]; const seen = new Uint8Array(S * S); let n = 0;
+      while (st.length) { const [x, y] = st.pop(); if (x < 0 || y < 0 || x >= S || y >= S) continue; const k = y * S + x; if (seen[k]) continue; seen[k] = 1; const i = k * 4; if (!same(i)) continue; a[i] = nc[0]; a[i + 1] = nc[1]; a[i + 2] = nc[2]; n++; st.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); }
+      g.putImageData(d, 0, 0); return n > 30;
+    };
+    cv.addEventListener("pointerup", e => { E.unlock(); E.idlePing(); const r = cv.getBoundingClientRect(); const x = Math.floor((e.clientX - r.left) / r.width * S), y = Math.floor((e.clientY - r.top) / r.height * S); if (fill(x, y)) { painted++; E.sfx("sparkle"); E.sparkleAt((e.clientX / innerWidth) * 100, (e.clientY / innerHeight) * 100, 6); } });
+    cv.dataset.ok = "1"; cv.classList.add("tap");
+    let done = false, btn = null;
+    const chk = setInterval(() => { if (painted >= 3 && !btn) btn = E.button("Finished! ✓", () => { done = true; }, { bottom: E.land() ? "18%" : "18%" }); }, 300);
+    E.hintTarget = () => btn || cv; E.idlePing();
+    await until(() => done); clearInterval(chk); btn.remove(); pal.remove(); E.burst(wrap, 40);
+    wrap.classList.add("small");
+    return wrap;
+  }
+
+  /* ================= Chapter 4 — The Rainbow Princess Kingdom ================= */
+  async function ch4() {
+    const p = E.P(), L = E.lumi, bg = E.bgEl;
+    bg.style.filter = "brightness(.6) saturate(.6)";
+    await L.walkIn("left");
+    await E.say("lumi", "The princess kingdom has lost its magical light! Let's make it sparkle again!", E.V(4));
+    await E.say("lumi", `But first, every princess needs a beautiful outfit! ${p.name === "Sabel" ? "Sabel darling" : "Baobei Sarah"}, let's get you dressed for the royal party!`);
+    L.side("right");
+
+    /* mission 1: princess outfit */
+    E.task("outfit_purple", "Choose your princess dress!");
+    const look = {};
+    const model = E.obj("outfit_purple", { x: 50, y: E.land() ? 40 : 38, w: E.land() ? 30 : 42, h: E.land() ? 44 : 60, cls: "pop" }); model.style.zIndex = 10;
+    const HS = { hair: [70, 14, 22], head: [50, 6, 34] };
+    let changes = 0;
+    tray(["outfit_purple", "outfit_pink", "outfit_rainbow", "outfit_blue", "outfit_green"].map(k => ({ key: k, group: "dress" })), it => { const keep = [...model.querySelectorAll("[data-slot]")]; swapPic(model, it.key); keep.forEach(k => model.appendChild(k)); E.anim(model, "twirl", 700); E.burst(model, 14); changes++; }, { bottom: E.land() ? "24%" : "27%" }).classList.add("dress-tray");
+    tray([["acc_bow_pink", "hair"], ["acc_bow_purple", "hair"], ["acc_bow_rainbow", "hair"], ["acc_band_pink", "head"], ["acc_band_purple", "head"], ["acc_tiara", "head"]].map(([key, group]) => ({ key, group })), it => {
+      if (look[it.group] === it.key) { delete look[it.group]; wear(model, it.group, null); } else { look[it.group] = it.key; wear(model, it.group, it.key, HS[it.group]); E.sfx("sparkle"); }
+      changes++;
+    }).style.bottom = E.land() ? "10%" : "13%";
+    let done = false, btn = null;
+    const chk = setInterval(() => { if (changes >= 2 && !btn) btn = E.button("I'm ready! ✓", () => { done = true; }, { bottom: "42%" }); }, 300);
+    E.hintTarget = () => btn || document.querySelector(".tray .chip"); E.idlePing();
+    await until(() => done); clearInterval(chk); btn.remove(); document.querySelectorAll(".tray").forEach(t => t.remove());
+    E.anim(model, "twirl", 1400); E.burst(model, 50); bg.style.filter = "brightness(.75) saturate(.8)";
+    await E.challengeDone(1, "Royal beauty!");
+    model.remove();
+
+    /* mission 2: waterpark & playground */
+    await E.say("lumi", `Welcome to the Rainbow Waterpark and Playground! ${p.companionName} wants to play. Tap the slide, the swim ring and the blocks!`);
+    E.task("park_slide", "Tap all 3 fun things!");
+    const buddy = E.obj(compHappy(), { x: 22, y: E.land() ? 44 : 40, w: 16 }); buddy.style.zIndex = 14;
+    const slide = E.obj("park_slide", { x: E.land() ? 24 : 22, y: E.land() ? 52 : 50, w: 30, cls: "tap" });
+    const ring = E.obj("park_ring", { x: E.land() ? 58 : 62, y: E.land() ? 74 : 72, w: 18, cls: "tap" });
+    const blocks = E.obj("park_blocks", { x: E.land() ? 84 : 80, y: E.land() ? 50 : 44, w: 20, cls: "tap" });
+    const did = new Set();
+    [slide, ring, blocks].forEach(o => o.dataset.ok = "1");
+    E.tap(slide, async () => { if (slide._busy) return; slide._busy = true; E.sfx("boing"); const s = E.pos(slide); buddy.style.transition = "none"; buddy.style.left = s.x - 6 + "%"; buddy.style.top = s.y - 16 + "%"; await wait(30); await E.fly(buddy, s.x + 12, s.y + 14, 900); E.sfx("splash"); E.burst(buddy, 30); E.toastSmall(buddy, "Wheeee! Splash!"); did.add("slide"); slide.dataset.ok = ""; slide._busy = false; });
+    E.tap(ring, () => { E.sfx("splash"); E.anim(ring, "spin", 1000); E.burst(ring, 20); E.toastSmall(ring, "Splish splash!"); did.add("ring"); ring.dataset.ok = ""; });
+    E.tap(blocks, async () => { E.sfx("boing"); E.anim(blocks, "wiggle", 600); await wait(500); E.anim(blocks, "bounce"); E.toastSmall(blocks, "Build it again!"); did.add("blocks"); blocks.dataset.ok = ""; });
+    E.hintTarget = () => [slide, ring, blocks].find(o => o.dataset.ok === "1"); E.idlePing();
+    await until(() => did.size === 3);
+    bg.style.filter = "brightness(.9) saturate(.95)";
+    await E.challengeDone(2, "So much fun!");
+    [slide, ring, blocks, buddy].forEach(o => o.remove());
+
+    /* mission 3: collect crystals to restore the rainbow light */
+    await E.say("lumi", "The magic crystals are floating in the water! Catch 6 of them to bring back the kingdom's rainbow light!");
+    E.task("pool_crystal", "Catch 6 sparkling crystals!");
+    let caught = 0; const cr = [];
+    const spawn = () => {
+      const x = 14 + Math.random() * 72, y = (E.land() ? 62 : 60) + Math.random() * 18;
+      const c = E.obj(Math.random() < .5 ? "pool_crystal" : "starlight", { x, y, w: 11, cls: "pop tap" }); c.style.zIndex = 25; c.dataset.ok = "1"; cr.push(c);
+      c.style.transition = "left 4s ease-in-out,top 4s ease-in-out";
+      const drift = setInterval(() => { if (!c.isConnected) return clearInterval(drift); c.style.left = Math.max(12, Math.min(88, parseFloat(c.style.left) + (Math.random() - .5) * 14)) + "%"; }, 4000);
+      E.tap(c, async () => { if (c._g) return; c._g = true; clearInterval(drift); E.yay(c); c.style.transition = ""; await E.fly(c, 50, 94, 500, .4); c.remove(); E.invAdd("pool_crystal"); caught++; bg.style.filter = `brightness(${.9 + caught * .04}) saturate(${.95 + caught * .05})`; if (caught + cr.filter(x => x.isConnected).length < 6) spawn(); });
+    };
+    for (let i = 0; i < 3; i++) spawn();
+    E.hintTarget = () => cr.find(c => c.isConnected); E.idlePing();
+    await until(() => caught === 6);
+    for (let k = 0; k < 24; k++) setTimeout(() => { E.sparkleAt(20 + Math.random() * 60, 20 + Math.random() * 40, 3); }, k * 90);
+    E.rainbow(true);
+    await E.challengeDone(3, "Rainbow light!");
+    await E.say("princess", "Our kingdom is shining with rainbow light again! Thank you, Princess {name}. Please take the Starlight Crystal!");
+    E.rainbow(false);
+  }
+
+  /* ================= Chapter 5 — The Castle of Love ================= */
+  async function ch5() {
+    const p = E.P(), L = E.lumi;
+    await L.walkIn("left");
+    await E.say("lumi", "We've reached the secret Christmas castle! One last adventure awaits!", E.V(5));
+    await E.say("lumi", "This is the Castle of Love. Aunty Nabila says the greatest Christmas magic of all comes from kindness, love and family.");
+
+    /* mission 1: care for a little fawn */
+    const fawn = E.obj("pip_sad", { x: 52, y: E.land() ? 46 : 44, w: 28, cls: "shiver tap" }); fawn.style.zIndex = 10;
+    await E.say("fawn", "Brrr... I'm cold, and I bumped my knee... and I feel a bit lonely...");
+    await E.say("lumi", "Oh, poor little one! Let's take care of the little fawn. Give her a blanket, a warm drink and a plaster, and pat her gently.");
+    E.task("blanket", "Take care of the little fawn!");
+    let cared = 0, pats = 0; const done = new Set();
+    const care = ["blanket", "warm_milk", "plaster"].map((k, i) => {
+      const el = E.obj(k, { x: 50 + (i - 1) * (E.land() ? 16 : 28), y: E.land() ? 80 : 78, w: 16, cls: "pop" }); el.style.zIndex = 30; el.dataset.ok = "1";
+      const drop = () => { el.remove(); done.add(k); cared++; E.burst(fawn, 20); E.anim(fawn, "bounce"); hearts(fawn); if (k === "blanket") wear(fawn, "blanket", "blanket", [50, 78, 55]); E.toastSmall(fawn, ["So cosy!", "Mmm, warm!", "Thank you!"][cared - 1]); };
+      E.drag(el, { zones: [{ el: fawn, onDrop: drop }], auto: () => ({ el: fawn, onDrop: drop }) }); return el;
+    });
+    E.tap(fawn, () => { pats++; hearts(fawn); E.sfx("pop"); if (pats === 1) E.toastSmall(fawn, "Hehe, that tickles!"); });
+    E.hintTarget = () => care.find(c => c.isConnected) || fawn; E.idlePing();
+    await until(() => cared === 3);
+    if (!pats) { E.task("pip_sad", "Give her a gentle pat!"); fawn.dataset.ok = "1"; E.hintTarget = fawn; await until(() => pats > 0); }
+    fawn.classList.remove("shiver"); const kb = fawn.querySelector('[data-slot="blanket"]'); swapPic(fawn, "pip_happy"); kb && fawn.appendChild(kb);
+    E.burst(fawn, 40); E.anim(fawn, "bounce");
+    await E.say("fawn", "I feel so much better now! You're so kind, Princess {name}!");
+    await E.challengeDone(1, "Kind heart!");
+    fawn.remove();
+
+    /* mission 2: the sisterhood heart */
+    await E.say("lumi", "Look! A magical heart is broken into five pieces: Love, Kindness, Sharing, Courage and Family. Put it back together!");
+    E.task("rainbow_heart", "Fix the sisterhood heart!");
+    const HW = E.land() ? Math.min(innerWidth * .36, innerHeight * .46) : Math.min(innerWidth * .74, innerHeight * .4);
+    const frame = document.createElement("div"); frame.className = "obj heartframe"; Object.assign(frame.style, { left: "50%", top: E.land() ? "40%" : "36%", width: HW + "px", height: HW + "px" }); E.layer.appendChild(frame);
+    const src = E.has("rainbow_heart") ? `url(${window.ASSETS.rainbow_heart.file})` : "radial-gradient(circle at 40% 35%,#fff,#ff9bd2 40%,#a259ff)";
+    const ghost = document.createElement("div"); ghost.className = "ghost"; ghost.style.backgroundImage = src; frame.appendChild(ghost);
+    const PCS = [["Love", "polygon(0 0,50% 0,50% 45%,0 45%)"], ["Kindness", "polygon(50% 0,100% 0,100% 45%,50% 45%)"], ["Sharing", "polygon(0 45%,34% 45%,34% 100%,0 100%)"], ["Courage", "polygon(34% 45%,66% 45%,66% 100%,34% 100%)"], ["Family", "polygon(66% 45%,100% 45%,100% 100%,66% 100%)"]];
+    const LBL = [[25, 24], [75, 24], [18, 66], [50, 72], [82, 66]];
+    let placed = 0;
+    const slots = PCS.map(([w, cp], i) => { const s = document.createElement("div"); s.className = "hslot"; s.style.clipPath = s.style.webkitClipPath = cp; frame.appendChild(s); return s; });
+    const pcs = PCS.map(([w, cp], i) => {
+      const el = document.createElement("div"); el.className = "obj hpiece pop"; el.dataset.ok = "1";
+      Object.assign(el.style, { width: HW * .5 + "px", height: HW * .5 + "px", zIndex: 30 });
+      const inner = document.createElement("div"); inner.className = "pimg"; Object.assign(inner.style, { backgroundImage: src, clipPath: cp, webkitClipPath: cp }); el.appendChild(inner);
+      const lab = document.createElement("span"); lab.className = "hlabel"; lab.textContent = w; Object.assign(lab.style, { left: LBL[i][0] + "%", top: LBL[i][1] + "%" }); el.appendChild(lab);
+      const pos = E.land() ? { x: i < 3 ? 12 : 88, y: 22 + (i % 3) * 22 } : { x: 14 + i * 18, y: i % 2 ? 76 : 68 };
+      el.style.left = pos.x + "%"; el.style.top = pos.y + "%"; el.style.transform = `translate(-50%,-50%) rotate(${(i % 2 ? 8 : -8)}deg)`;
+      E.layer.appendChild(el);
+      const drop = () => { el.remove(); const f = document.createElement("div"); f.className = "pimg pop"; Object.assign(f.style, { backgroundImage: src, clipPath: cp, webkitClipPath: cp }); frame.appendChild(f); const l2 = lab.cloneNode(true); frame.appendChild(l2); placed++; E.yay(frame); E.sfx("collect"); };
+      E.drag(el, { zones: [{ el: frame, onDrop: drop }], auto: () => ({ el: frame, onDrop: drop }) });
+      return el;
+    });
+    E.hintTarget = () => pcs.find(p => p.isConnected); E.idlePing();
+    await until(() => placed === 5);
+    frame.classList.add("whole"); E.burst(frame, 70); E.sfx("magic");
+    const sis = ["princess_sabel", "princess_sarah"].map((k, i) => { const s = E.obj(k, { x: i ? 82 : 18, y: E.land() ? 40 : 66, w: 20, h: 24, cls: "pop portrait-ring" }); s.style.zIndex = 20; return s; });
+    await E.say("lumi", "Sabel and Sarah: two sisters, best friends forever. You share, you protect each other, and you always make up with a big hug!");
+    await E.challengeDone(2, "Sisters forever!");
+    sis.forEach(s => s.remove()); frame.remove();
+
+    /* mission 3: four treasures into the magic lock */
+    await E.say("lumi", "Now the most important magic! Put each treasure into its place in the castle's magic lock.");
+    E.task("crystal_colour", "Put the 4 treasures in the lock!");
+    const lock = document.createElement("div"); lock.className = "obj maglock pop"; Object.assign(lock.style, { left: "50%", top: E.land() ? "38%" : "36%" }); E.layer.appendChild(lock);
+    const TR = ["crystal_colour", "kindness_heart", "golden_bell", "starlight"], SL = [[50, 12], [88, 50], [50, 88], [12, 50]]; let set = 0;
+    const sockets = TR.map((t, i) => { const s = document.createElement("div"); s.className = "sock"; Object.assign(s.style, { left: SL[i][0] + "%", top: SL[i][1] + "%" }); const g = pic(t, "width:80%;height:80%;object-fit:contain;opacity:.25;filter:brightness(0) invert(1)"); s.appendChild(g); lock.appendChild(s); return s; });
+    const order = shuffle([0, 1, 2, 3]);
+    const tEls = TR.map((t, i) => {
+      const el = E.obj(t, { x: 50 + (order[i] - 1.5) * (E.land() ? 14 : 22), y: E.land() ? 82 : 78, w: 15, cls: "pop glow" }); el.style.zIndex = 30; el.dataset.ok = "1";
+      const drop = () => { el.remove(); const g = sockets[i].firstChild; g.style.opacity = "1"; g.style.filter = "drop-shadow(0 0 8px #fff)"; sockets[i].classList.add("lit"); E.yay(sockets[i]); set++; };
+      E.drag(el, { zones: sockets.map((s, j) => ({ el: s, accept: () => j === i, onDrop: drop })), auto: () => ({ el: sockets[i], onDrop: drop }), onWrong: () => { E.sfx("soft"); E.anim(el, "wiggle", 500); E.toastSmall(el, "Find my matching place!"); } });
+      return el;
+    });
+    E.hintTarget = () => tEls.find(e => e.isConnected); E.idlePing();
+    await until(() => set === 4);
+    lock.classList.add("open"); E.sfx("magic"); E.burst(lock, 80); E.confetti(140);
+    // Aunty's squishies burst out to celebrate
+    for (let i = 0; i < 8; i++) { const q = E.obj("squishy_" + (1 + i % 3), { x: 50, y: 40, w: 10 }); q.style.zIndex = 45; setTimeout(() => E.fly(q, 10 + Math.random() * 80, 15 + Math.random() * 60, 900), 50); setTimeout(() => q.remove(), 3500); }
+    await E.challengeDone(3, "The castle is open!");
+    await E.say("lumi", "Hehe! Aunty Nabila's squishies came out to celebrate! She's busy playing her computer games... but she made this whole adventure just for you!");
+    await E.say("lumi", p.dreamLine);
+    lock.remove();
+  }
+
+  window.CHAPTERS = [
+    { name: "The Lost Rainbow", bg: "bg_village", treasure: ["crystal_colour", "Crystal of Colour"], run: ch1 },
+    { name: "The Enchanted Christmas Picnic", bg: "bg_forest", treasure: ["kindness_heart", "Magical Heart of Kindness"], run: ch2 },
+    { name: "Santa's Magical Toy Workshop", bg: "bg_workshop", treasure: ["golden_bell", "Golden Bell"], run: ch3 },
+    { name: "The Rainbow Princess Kingdom", bg: "bg_kingdom", treasure: ["starlight", "Starlight Crystal"], run: ch4 },
+    { name: "The Castle of Love", bg: "bg_castle", treasure: ["rainbow_heart", "The Heart of Christmas"], run: ch5 }
+  ];
+  function hearts(el) { for (let i = 0; i < 5; i++) { const h = document.createElement("div"); h.className = "fheart"; h.textContent = "♥"; h.style.left = 30 + Math.random() * 40 + "%"; h.style.animationDelay = i * .12 + "s"; el.appendChild(h); setTimeout(() => h.remove(), 1600); } }
+})();
