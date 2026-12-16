@@ -77,6 +77,19 @@ window.CONFIG = {
      The game finds the recording by matching the sentence it is about to show.
      Cues were matched automatically from the pauses; adjust a number if a line is cut off. */
   voiceFiles: {
+    "voice/lumi_2_story.mp3": [
+      [0, 5.54, "Oh no! The snowman has lost his magical colours! Let's help him!"],
+      [5.82, 10.22, "Let's bring back the rainbow first. Then we'll help our new friend!"],
+      [10.61, 16.38, "You found it! Now give it back to your friend. Drag it, or just tap it!"],
+      [16.76, 25.52, "Now let's dress up the snowman! Tap anything you like to put it on him. Tap again to swap. There's no wrong way!"],
+      [26.01, 32.14, "Welcome to the enchanted forest! Listen... can you hear tummies rumbling?"],
+      [32.49, 40.93, "Let's make a magical Christmas picnic and share it with everyone! First, find the yummy food hiding in the forest."],
+      [41.24, 47.51, "Now let's pack our picnic basket! Drag each food into the basket, or just tap it."],
+      [47.92, 55.28, "Here come our hungry friends! Tap a food, then tap an animal to share it. Everyone gets a treat!"],
+      [55.53, 63.75, "When we share, everyone's tummy and heart feels warm. Look! Your kindness made a magical treasure!"],
+      [64.17, 71.52, "Welcome to Santa's magical toy workshop! Every toy here is waiting for a special princess."],
+      [71.74, 76.93, "What a wonderful time in the workshop! Santa left you something shiny..."]
+    ],
     "voice/lumi_1_start.mp3": [
       [0, 7.5, "The Magical Rainbow Christmas! A Christmas adventure for Sabel and Sarah, from Aunty Nabila!"],
       [7.87, 10.81, "Who is playing today? Tap your picture!"],
