@@ -451,7 +451,7 @@
     const model = E.obj("outfit_purple", { x: 50, y: E.land() ? 40 : 38, w: E.land() ? 30 : 42, h: E.land() ? 44 : 60, cls: "pop" }); model.style.zIndex = 10;
     const HS = { hair: [70, 14, 22], head: [50, 6, 34] };
     let changes = 0;
-    tray(["outfit_purple", "outfit_pink", "outfit_rainbow", "outfit_blue", "outfit_green"].map(k => ({ key: k, group: "dress" })), it => { const keep = [...model.querySelectorAll("[data-slot]")]; swapPic(model, it.key); keep.forEach(k => model.appendChild(k)); E.anim(model, "twirl", 700); E.burst(model, 14); changes++; }, { bottom: E.land() ? "24%" : "27%" }).classList.add("dress-tray");
+    tray(["outfit_purple", "outfit_pink", "outfit_rainbow", "outfit_blue", "outfit_green", "outfit_yellow"].map(k => ({ key: k, group: "dress" })), it => { const keep = [...model.querySelectorAll("[data-slot]")]; swapPic(model, it.key); keep.forEach(k => model.appendChild(k)); E.anim(model, "twirl", 700); E.burst(model, 14); changes++; }, { bottom: E.land() ? "24%" : "27%" }).classList.add("dress-tray");
     tray([["acc_bow_pink", "hair"], ["acc_bow_purple", "hair"], ["acc_bow_rainbow", "hair"], ["acc_band_pink", "head"], ["acc_band_purple", "head"], ["acc_tiara", "head"]].map(([key, group]) => ({ key, group })), it => {
       if (look[it.group] === it.key) { delete look[it.group]; wear(model, it.group, null); } else { look[it.group] = it.key; wear(model, it.group, it.key, HS[it.group]); E.sfx("sparkle"); }
       changes++;

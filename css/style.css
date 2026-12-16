@@ -190,8 +190,8 @@ img{-webkit-user-drag:none;pointer-events:none}
 .cert .t{font:700 clamp(20px,4vmin,34px) 'Mountains of Christmas',serif;color:#d68a00}
 .cert .w{font-size:clamp(14px,2.4vmin,19px)}
 .trow{display:flex;gap:2vmin;justify-content:center;margin:8px 0}
-.trow div{width:clamp(44px,9vmin,72px);aspect-ratio:1;border-radius:50%;background:radial-gradient(#fff,#ffe6f4);box-shadow:0 0 14px #ffd86b;padding:6%}
-.trow img,.trow .ph{width:100%;height:100%;object-fit:contain;font-size:6px;border-radius:50%}
+.trow div{flex:none;width:clamp(44px,9vmin,72px);height:clamp(44px,9vmin,72px);display:flex;align-items:center;justify-content:center;box-sizing:border-box;border-radius:50%;background:radial-gradient(#fff,#ffe6f4);box-shadow:0 0 14px #ffd86b;padding:clamp(4px,1vmin,8px)}
+.trow img,.trow .ph{display:block;width:100%;height:100%;max-width:none;object-fit:contain;font-size:6px;border-radius:50%}
 .toast{position:absolute;z-index:180;left:50%;top:40%;transform:translate(-50%,-50%);font:700 clamp(40px,10vmin,90px) 'Mountains of Christmas',serif;color:#fff;text-shadow:0 0 18px #ff9bd2,0 0 40px var(--gold),0 4px 0 #a0307f;pointer-events:none;animation:toast 1.6s forwards;white-space:nowrap}
 @keyframes toast{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}20%{transform:translate(-50%,-50%) scale(1.1);opacity:1}80%{opacity:1}100%{transform:translate(-50%,-80%) scale(1);opacity:0}}
 .loading{position:absolute;inset:0;z-index:300;display:grid;place-items:center;background:#1b0f3a;text-align:center}
@@ -229,7 +229,7 @@ img{-webkit-user-drag:none;pointer-events:none}
 .chip{flex:none;width:clamp(52px,12vmin,72px);height:clamp(52px,12vmin,72px);border-radius:18px;background:#ffffffe6;padding:6%;box-shadow:0 3px 0 #b78ad0;transition:transform .2s}
 .chip.swatch{border:4px solid #fff}
 .chip.sel{transform:translateY(-4px) scale(1.06);box-shadow:0 0 0 4px var(--gold),0 6px 0 #b78ad0}
-.dress-tray .chip{width:clamp(60px,14vmin,84px);height:clamp(72px,17vmin,100px)}
+.dress-tray .chip{width:clamp(46px,12.5vmin,84px);height:clamp(62px,16vmin,100px)}
 .say-pop{position:absolute;z-index:170;transform:translate(-50%,-110%);background:#fffaf5;color:var(--ink);font:600 15px/1.2 'Fredoka';padding:8px 12px;border-radius:16px;box-shadow:0 4px 0 #e7b6dd;white-space:nowrap;pointer-events:none;animation:sp 1.9s forwards}
 @keyframes sp{0%{opacity:0;transform:translate(-50%,-80%) scale(.6)}12%{opacity:1;transform:translate(-50%,-115%) scale(1)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-140%)}}
 .think{position:absolute;right:-6%;top:-10%;width:34%;aspect-ratio:1;border-radius:50%;background:#fff;color:#a0307f;font:700 calc(var(--u)*4)/1 'Fredoka';display:grid;place-items:center;box-shadow:0 3px 0 #e7b6dd;animation:flt 2s ease-in-out infinite}
@@ -308,3 +308,4 @@ img{-webkit-user-drag:none;pointer-events:none}
 .chip{position:relative}.chip>img,.chip>.ph{position:absolute!important;left:8%;top:8%;width:84%!important;height:84%!important}
 #title .sub{display:inline-block;margin-top:12px;padding:8px 18px;border-radius:24px;background:#3b1747cc;color:#fff;font-weight:600;text-shadow:none;box-shadow:0 0 18px #ff9bd288}
 #title .sub b{color:#ffd86b}
+#finTreasures div,#cert .trow div{width:clamp(52px,14vmin,84px);height:clamp(52px,14vmin,84px)}
