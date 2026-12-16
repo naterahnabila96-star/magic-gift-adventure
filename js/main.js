@@ -16,7 +16,7 @@
     const tl = E.makeLumi($("#title")); tl.walkIn("right");
   });
 
-  $("#startBtn").onclick = () => { E.unlock(); E.sfx("magic"); if (E.music) E.setMusic(true); E.fadeTo(() => { buildChoose(); E.show("choose"); }); };
+  $("#startBtn").onclick = () => { E.unlock(); E.sfx("magic"); if (E.music) E.setMusic(true); E.playV(E.VT("The Magical Rainbow Christmas! A Christmas adventure for Sabel and Sarah, from Aunty Nabila!")).then(() => { if ($("#choose").classList.contains("on")) E.playV(E.VT("Who is playing today? Tap your picture!")); }); E.fadeTo(() => { buildChoose(); E.show("choose"); }); };
 
   /* ---------- choose princess ---------- */
   function buildChoose() {
@@ -34,7 +34,7 @@
     E.child = k; E.state = E.load(k);
     if (E.state.done > 0) {
       $("#resumeT").textContent = "Welcome back, Princess " + C.players[k].name + "!";
-      $("#ovResume").classList.add("on");
+      $("#ovResume").classList.add("on"); E.playV(E.VT("Welcome back, princess! Shall we carry on our adventure?"));
       $("#resumeGo").onclick = () => { $("#ovResume").classList.remove("on"); E.fadeTo(showMap); };
       $("#resumeNew").onclick = () => { $("#ovResume").classList.remove("on"); E.reset(k); E.state = { done: 0 }; E.save(); intro(); };
     } else intro();
@@ -86,7 +86,7 @@
     CH.forEach((ch, i) => { const d = document.createElement("div"); if (i < E.state.done) d.appendChild(E.pic(ch.treasure[0])); else d.style.opacity = ".35"; tr.appendChild(d); });
     $("#certBtn").style.display = E.state.done >= 5 ? "" : "none";
     const ml = $("#mapLumi"); ml.innerHTML = ""; const L = E.makeLumi(ml); L.side(E.land() ? "left" : "right");
-    if (E.state.done < 5) setTimeout(() => { const nx = nodes.children[E.state.done]; nx && L.point(nx); }, 900);
+    if (E.state.done < 5) setTimeout(() => { const nx = nodes.children[E.state.done]; nx && L.point(nx); if (!E._mapSaid) { E._mapSaid = true; E.playV(E.VT("Tap the glowing circle to start our adventure!")); } }, 900);
   }
   addEventListener("resize", () => { if ($("#map").classList.contains("on") && E.state) { clearTimeout(E._rz); E._rz = setTimeout(showMap, 250); } });
   $("#mapHome").onclick = () => { E.unlock(); E.fadeTo(() => { buildChoose(); E.show("choose"); }); };
@@ -127,22 +127,22 @@
     tr.innerHTML = ""; CH.forEach(ch => { const d = document.createElement("div"); d.className = "pop"; d.appendChild(E.pic(ch.treasure[0])); tr.appendChild(d); });
     sc.innerHTML = `<div class="pair"><div></div><div></div></div>`; const pr = sc.querySelectorAll(".pair div"); pr[0].appendChild(E.pic("animal_rabbit")); pr[1].appendChild(E.pic("elephant_happy"));
     $("#finT").textContent = "Christmas magic is back!"; pp.textContent = "You've restored Christmas magic! Your final surprise is waiting!";
-    ov.classList.add("on"); E.confetti(160); E.playV(E.V(15)); btn.textContent = "Next";
+    ov.classList.add("on"); E.confetti(160); E.playV(E.VT("You've restored Christmas magic! Your final surprise is waiting!") || E.V(15)); btn.textContent = "Next";
     await tap(btn);
     // 2) Lumi's personal message
     tr.innerHTML = ""; sc.innerHTML = `<div class="pair"><div></div></div>`; sc.querySelector(".pair div").appendChild(E.pic("lumi_cheer"));
-    $("#finT").textContent = "Princess " + p.name; pp.textContent = ""; E.stopVoice();
+    $("#finT").textContent = "Princess " + p.name; pp.textContent = ""; E.stopVoice(); E.playV(E.VT(p.lumiFinal));
     for (let i = 1; i <= p.lumiFinal.length; i++) { pp.textContent = p.lumiFinal.slice(0, i); if (i % 3 === 0) await wait(30); }
     await tap(btn);
     // 3) sisterhood
     $("#finT").textContent = ""; pp.textContent = "Different hearts, equally special, equally loved.";
     sc.innerHTML = `<div class="pair"><div></div><div></div><div></div><div></div></div><div class="lines">${C.sisterhood.map(l => `<div>${l}</div>`).join("")}</div>`;
     const q = sc.querySelectorAll(".pair div"); ["animal_rabbit", "princess_sabel", "princess_sarah", "elephant_happy"].forEach((k, i) => { const im = E.pic(k); if (k.startsWith("princess_")) im.style.cssText = "border-radius:20px;object-fit:cover;border:4px solid #fff"; q[i].appendChild(im); });
-    E.confetti(120);
+    E.confetti(120); E.playV(E.VT(C.sisterhood.join(" "))).then(() => E.playV(E.VT("Different hearts, equally special, equally loved.")));
     await tap(btn);
     ov.classList.remove("on");
     // 4) Mummy (and optional Daddy) letters
-    E.playV(E.V(16)); await wait(300);
+    E.playV(E.VT("But wait! Mummy has a special message for you!") || E.V(16)); await wait(300);
     await letter("A special message from Mummy", C.mummyMessage, C.mummyAudio);
     if (C.daddyMessage && C.daddyMessage.length) await letter("A special message from Daddy", C.daddyMessage, C.daddyAudio);
     // 5) certificate
@@ -151,7 +151,7 @@
       <div class="w">${C.certificateText}</div>
       <div class="w" style="font-weight:600">Christmas ${C.year}</div><div class="w">Specially prepared by<br><span class="title-font" style="font-size:1.5em;color:#a0307f">${C.from}</span></div>`;
     $("#cert").querySelectorAll(".trow div").forEach((d, i) => d.appendChild(E.pic(CH[i].treasure[0])));
-    $("#ovCert").classList.add("on"); E.confetti(160); E.playV(E.V(17)).then(() => E.playV(E.V(18)));
+    $("#ovCert").classList.add("on"); E.confetti(160); const cv = E.VT(`Princess ${p.name}, the ${p.title}!`); (cv ? E.playV(cv) : Promise.resolve()).then(() => E.playV(E.VT("Congratulations! You're officially a Christmas Magic Hero!") || E.V(17))).then(() => E.playV(E.VT("Merry Christmas, little princess! Sending you the biggest magical hug!") || E.V(18)));
     const close = to => { clearInterval(fw); E.rainbow(false); $("#ovCert").classList.remove("on"); $("#stars").style.visibility = ""; E.fadeTo(to); };
     $("#certPrint").onclick = () => { try { window.print(); } catch (e) { } };
     $("#certMap").onclick = () => close(showMap);

@@ -71,6 +71,39 @@ window.CONFIG = {
   sisterhood: ["Two little princesses.", "Two beautiful hearts.", "One magical sisterhood."],
   certificateText: "For completing a magical Christmas adventure with kindness, courage and a beautiful heart.",
 
+
+  /* ---------------- New Lumi recordings ----------------
+     Each line: [start second, end second, "the exact sentence"].
+     The game finds the recording by matching the sentence it is about to show.
+     Cues were matched automatically from the pauses; adjust a number if a line is cut off. */
+  voiceFiles: {
+    "voice/lumi_1_start.mp3": [
+      [0, 7.21, "The Magical Rainbow Christmas! A Christmas adventure for Sabel and Sarah, from Aunty Nabila!"],
+      [7.7, 10.5, "Who is playing today? Tap your picture!"],
+      [11.02, 15.1, "Welcome back, princess! Shall we carry on our adventure?"],
+      [15.57, 22.96, "Oh no! The Christmas rainbow has disappeared, and all the colours and magic are fading away!"],
+      [23.19, 31.7, "We need to find five magical treasures to bring the magic back before Christmas Day. Will you come on an adventure with me?"],
+      [32.06, 35.11, "Hooray! Let's look at our magic map!"],
+      [35.5, 38.63, "Tap the glowing circle to start our adventure!"],
+      [38.99, 41.6, "Yay! You're amazing!"],
+      [41.83, 44.22, "Wonderful! You did it!"],
+      [44.56, 46.68, "Oopsie! Let's try again!"],
+      [47.03, 49.33, "Take your time. I'm right here!"],
+      [49.68, 53.58, "Hooray! You've discovered a magical treasure!"],
+      [53.91, 60.03, "Surprise! Aunty Nabila has a real Christmas present for you! Go and find it!"],
+      [60.43, 64.22, "Open your present and look for the magic clue card inside!"],
+      [64.51, 67.92, "Solve your card, then enter your secret code!"],
+      [68.42, 72.38, "Hmm, let's check that code again! You can do it!"],
+      [72.64, 78.38, "The magic lock is open! Wonderful! Let's go on our next adventure!"],
+      [78.82, 84.44, "This is the grand present! Open it and find your very last clue card!"],
+      [84.87, 86.77, "The Crystal of Colour!"],
+      [87.16, 89.66, "The Magical Heart of Kindness!"],
+      [90.0, 91.61, "The Golden Bell!"],
+      [92.0, 93.98, "The Starlight Crystal!"],
+      [94.35, 96.44, "The Heart of Christmas!"]
+    ]
+  },
+
   /* ---------------- Voice ----------------
      common.mp3 cues were auto-aligned from the pauses in the audio. Lines whose words
      no longer fit the story are simply not used.

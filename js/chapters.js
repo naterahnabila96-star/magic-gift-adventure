@@ -46,7 +46,7 @@
     const snow = E.obj("snowman_sad", { x: 56, y: 44, w: 44, h: 58, cls: "float" }); snow.style.filter = "grayscale(1)";
     const buddy = E.obj(compSad(), { x: 24, y: 58, w: 22 }); buddy.style.zIndex = 6;
     await L.walkIn("left");
-    await E.say("lumi", "Oh no! The snowman has lost his magical colours! Let's help him!", E.V(1));
+    await E.say("lumi", "Oh no! The snowman has lost his magical colours! Let's help him!", E.VT("Oh no! The snowman has lost his magical colours! Let's help him!") || E.V(1));
     await E.say("snowman", "Oh dear... the Christmas rainbow has disappeared, and my whole village has turned grey!");
     E.anim(buddy, "bounce");
     await E.say("lumi", p.companion === "rabbit" ? "Look, {name}! A little rabbit is hopping over. Hello, little Bunny! You look a bit sad..." : "Look, {name}! A little baby elephant is waving her trunk. Hello, Ellie! You look a bit sad...");
@@ -118,7 +118,7 @@
     if (E.has("snowman_plain_happy")) { const keep = [...snow.querySelectorAll("[data-slot]")]; swapPic(snow, "snowman_plain_happy"); keep.forEach(k => snow.appendChild(k)); }
     snow.style.filter = ""; bg.style.filter = "saturate(1.1)"; E.anim(snow, "bounce"); E.burst(snow, 50); E.confetti(80);
     await E.challengeDone(3, "So stylish!");
-    await E.say("snowman2", "I'm the most colourful snowman in the whole village! Thank you, Princess {name}! Please take the Crystal of Colour.");
+    await E.say("snowman2", "I'm the most colourful snowman in the whole village! Thank you, little princess! Please take the Crystal of Colour.");
     L.side("left");
   }
 
@@ -177,7 +177,7 @@
         const fl = E.obj("food_" + f, { x: 50, y: 80, w: 12 }); fl.style.zIndex = 40; await E.fly(fl, s.x, s.y, 500, .6); fl.remove();
         g._fed = true; g.dataset.ok = ""; bub.textContent = "♥"; bub.classList.add("love"); fed++;
         if (k === "pip_sad") swapPic(g, "pip_happy"), g.appendChild(bub);
-        E.sfx("pop"); E.anim(g, "nom", 900); E.burst(g, 16);
+        E.sfx("pop"); E.anim(g, "nom", 900); E.burst(g, 16); E.playV(E.VT("Nom nom nom! Yummy!"));
         E.toastSmall(g, ["Nom nom nom!", "Yummy!", "Thank you!", "Mmm, delicious!"][fed % 4]);
       });
       return g;
@@ -189,7 +189,7 @@
     document.querySelector(".tray").remove();
     gEls.forEach(g => E.anim(g, "bounce")); E.confetti(90);
     await E.challengeDone(3, "Sharing is caring!");
-    await E.say("fox", "That was the best Christmas picnic ever! You have such a kind heart, Princess {name}.");
+    await E.say("fox", "That was the best Christmas picnic ever! You have such a kind heart, little princess!");
     await E.say("lumi", "When we share, everyone's tummy AND heart feels warm. Look! Your kindness made a magical treasure!");
   }
 
@@ -244,7 +244,7 @@
     end.onclick = async () => {
       E.unlock(); E.idlePing(); end.classList.remove("hint"); end.dataset.ok = "";
       if (state !== "talking") return;
-      state = "idle"; st.textContent = calls < 2 ? "Bye-bye!" : "Call ended"; face("lumi_idle"); E.sfx("soft"); disp.textContent = ""; dial = "";
+      state = "idle"; st.textContent = calls < 2 ? "Bye-bye!" : "Call ended"; if (calls < 2) E.playV(E.VT("Bye-bye! Talk to you soon!")); face("lumi_idle"); E.sfx("soft"); disp.textContent = ""; dial = "";
       if (calls === 1) { await wait(1500); st.textContent = "is calling you..."; state = "ringing"; ring(); ans.classList.add("hint"); ans.dataset.ok = "1"; }
     };
     E.hintTarget = () => ph.querySelector(".hint") || ph.querySelector(".pad button"); E.idlePing();
@@ -277,7 +277,7 @@
 
     /* mission 3: picture letter matching */
     await E.say("lumi", "Last one! Look at the picture and the word. One letter is missing. Find the same letter and put it in the empty box!");
-    for (const w of p.letterWords) await letterRound(w);
+    for (let i = 0; i < p.letterWords.length; i++) { await letterRound(p.letterWords[i]); if (i < p.letterWords.length - 1) { E.playV(E.VT("Well done! Here's the next word!")); await wait(1800); } }
     await E.challengeDone(3, "Super speller!");
   }
 
@@ -344,7 +344,7 @@
     const board = document.createElement("div"); board.className = "board pop"; board.innerHTML = `<div class="ttl">Teacher Sarah's Class</div><div class="word"></div><div class="peek"></div>`; E.layer.appendChild(board);
     const pupils = pupilRow(look);
     const words = p.teachWords;
-    for (let r = 0; r < words.length; r++) await teachRound(words[r], board, pupils, r);
+    for (let r = 0; r < words.length; r++) { await teachRound(words[r], board, pupils, r); if (r < words.length - 1) { E.playV(E.VT("Well done, Teacher Sarah! Your students are so happy!")); await wait(2400); } }
     await E.challengeDone(2, "Best teacher!");
 
     /* mission 3: art with Teacher Sarah */
@@ -372,7 +372,7 @@
   }
   async function teachRound(word, board, pupils, r) {
     const asker = pupils[r % pupils.length];
-    E.anim(asker, "bounce"); E.toastSmall(asker, `Teacher, how do we spell ${word}?`);
+    E.anim(asker, "bounce"); E.toastSmall(asker, `Teacher, how do we spell ${word}?`); E.playV(E.VT("Teacher Sarah, how do we spell this word?"));
     E.task("stk_star", `Help the class spell ${word}!`);
     const missN = word.length <= 4 ? 1 : 2;
     const idx = shuffle([...Array(word.length).keys()].slice(1)).slice(0, missN).sort((a, b) => a - b);
@@ -398,7 +398,7 @@
     E.hintTarget = () => tiles.find(t => t.dataset.ok === "1"); E.idlePing();
     await until(() => filled.length === need.length);
     wEl.querySelectorAll("span").forEach(s => s.classList.add("filled")); E.sfx("win");
-    pupils.forEach(pu => E.anim(pu, "bounce")); E.toastSmall(asker, "Yay! Thank you, Teacher Sarah!");
+    pupils.forEach(pu => E.anim(pu, "bounce")); E.toastSmall(asker, "Yay! Thank you, Teacher Sarah!"); E.playV(E.VT("Yay! Thank you, Teacher Sarah!"));
     await wait(1400); tiles.forEach(t => t.remove());
   }
   /* tap-to-fill colouring page on a canvas */
@@ -441,7 +441,7 @@
     const p = E.P(), L = E.lumi, bg = E.bgEl;
     bg.style.filter = "brightness(.6) saturate(.6)";
     await L.walkIn("left");
-    await E.say("lumi", "The princess kingdom has lost its magical light! Let's make it sparkle again!", E.V(4));
+    await E.say("lumi", "Oh no! The princess kingdom has lost its magical light! Let's make it sparkle again!", E.VT("Oh no! The princess kingdom has lost its magical light! Let's make it sparkle again!") || E.V(4));
     await E.say("lumi", `But first, every princess needs a beautiful outfit! ${p.name === "Sabel" ? "Sabel darling" : "Baobei Sarah"}, let's get you dressed for the royal party!`);
     L.side("right");
 
@@ -483,7 +483,7 @@
     [slide, ring, blocks, buddy].forEach(o => o.remove());
 
     /* mission 3: collect crystals to restore the rainbow light */
-    await E.say("lumi", "The magic crystals are floating in the water! Catch 6 of them to bring back the kingdom's rainbow light!");
+    await E.say("lumi", "The magic crystals are floating in the water! Catch six of them to bring back the kingdom's rainbow light!");
     E.task("pool_crystal", "Catch 6 sparkling crystals!");
     let caught = 0; const cr = [];
     const spawn = () => {
@@ -499,7 +499,7 @@
     for (let k = 0; k < 24; k++) setTimeout(() => { E.sparkleAt(20 + Math.random() * 60, 20 + Math.random() * 40, 3); }, k * 90);
     E.rainbow(true);
     await E.challengeDone(3, "Rainbow light!");
-    await E.say("princess", "Our kingdom is shining with rainbow light again! Thank you, Princess {name}. Please take the Starlight Crystal!");
+    await E.say("princess", "Our kingdom is shining with rainbow light again! Thank you, little princess. Please take the Starlight Crystal!");
     E.rainbow(false);
   }
 
@@ -507,8 +507,8 @@
   async function ch5() {
     const p = E.P(), L = E.lumi;
     await L.walkIn("left");
-    await E.say("lumi", "We've reached the secret Christmas castle! One last adventure awaits!", E.V(5));
-    await E.say("lumi", "This is the Castle of Love. Aunty Nabila says the greatest Christmas magic of all comes from kindness, love and family.");
+    await E.say("lumi", "We've reached the Castle of Love! One last adventure awaits!", E.VT("We've reached the Castle of Love! One last adventure awaits!") || E.V(5));
+    await E.say("lumi", "Aunty Nabila says the greatest Christmas magic of all comes from kindness, love and family.");
 
     /* mission 1: care for a little fawn */
     const fawn = E.obj("pip_sad", { x: 52, y: E.land() ? 46 : 44, w: 28, cls: "shiver tap" }); fawn.style.zIndex = 10;
@@ -527,7 +527,7 @@
     if (!pats) { E.task("pip_sad", "Give her a gentle pat!"); fawn.dataset.ok = "1"; E.hintTarget = fawn; await until(() => pats > 0); }
     fawn.classList.remove("shiver"); const kb = fawn.querySelector('[data-slot="blanket"]'); swapPic(fawn, "pip_happy"); kb && fawn.appendChild(kb);
     E.burst(fawn, 40); E.anim(fawn, "bounce");
-    await E.say("fawn", "I feel so much better now! You're so kind, Princess {name}!");
+    await E.say("fawn", "I feel so much better now! You're so kind, little princess!");
     await E.challengeDone(1, "Kind heart!");
     fawn.remove();
 

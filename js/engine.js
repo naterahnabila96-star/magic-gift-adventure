@@ -65,7 +65,7 @@
       // iPhone: let sound play even when the ring/silent switch is on
       try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { }
       try { const keep = new Audio("data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//NwwAAAAAAAAAAAAEluZm8AAAAPAAAAGQAACuoAGhoaIyMjIy0tLS02NjY2QEBAQEpKSkpTU1NTXV1dXWZmZmZwcHBweXl5eYODg4ONjY2NlpaWlqCgoKCpqamps7Ozs729vb3GxsbG0NDQ0NnZ2dnj4+Pj7Ozs7Pb29vb/////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQCUgAAAAAAAArqJwTg6QAAAAAAAAAAAAAAAAD/80DEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsRbAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NAxKQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80LEowAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80DEpAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsSjAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NAxKQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80LEowAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80DEpAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsSjAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NAxKQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80LEowAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80DEpAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsSjAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NAxKQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80LEowAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80DEpAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ=="); keep.loop = true; keep.volume = 0.01; keep.setAttribute("playsinline", ""); keep.play().catch(() => { }); E._keepAlive = keep; } catch (e) { }
-      getBuf(C.commonFile);
+      getBuf(C.commonFile); Object.keys(C.voiceFiles || {}).forEach(getBuf);
       applyMute();
     }
     if (ctx.state === "suspended") ctx.resume();
@@ -114,6 +114,14 @@
     } catch (e) { }
   };
   E.stopSpeak = () => { try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { } };
+  /* look up a new recording by its sentence */
+  const norm = t => String(t).toLowerCase().replace(/[^a-z0-9]/g, "");
+  const VIDX = {};
+  Object.entries(C.voiceFiles || {}).forEach(([file, rows]) => rows.forEach(([s, e2, t]) => { VIDX[norm(t)] = { file, cue: [s, e2] }; }));
+  E.VT = t => VIDX[norm(t)] || null;
+  E.voiceFor = t => VIDX[norm(t)] || null;
+  const OLD = { "Yay! You're amazing!": 6, "Oopsie! Let's try again!": 7, "Take your time. I'm right here!": 8, "Hooray! You've discovered a magical treasure!": 9 };
+  E.VK = t => E.VT(t) || (OLD[t] ? E.V(OLD[t]) : null);
   E.V = n => C.common[n - 1] ? { file: C.commonFile, cue: C.common[n - 1] } : null;              // common line n (1-18)
   E.PV = key => { if (!C.playOldPersonalAudio) return null; const cu = (C.personalCues[E.child] || {})[key]; return cu ? { file: C.players[E.child].voiceFile, cue: cu } : null; };
   E.playV = v => v ? E.play(v.file, v.cue) : Promise.resolve();
@@ -300,6 +308,7 @@
     return new Promise(res => {
       const d = $("#dlg"), sp = SPEAKERS[who] || { name: who };
       text = text.replace(/\{name\}/g, E.P().name).replace(/\{nick\}/g, E.P().nickname);
+      if (!voice) voice = E.voiceFor(text); if (who === "lumi" && voice) E.lastLumiVoice = voice;
       const face = d.querySelector(".face"); face.innerHTML = "";
       if (who === "lumi") { face.style.display = "none"; }
       else { face.style.display = ""; face.appendChild(E.pic(sp.face)); }
@@ -323,7 +332,7 @@
     const t = $("#task"); if (!iconKey) { t.classList.remove("on"); return; }
     t.querySelector(".ic").innerHTML = ""; t.querySelector(".ic").appendChild(E.pic(iconKey));
     t.querySelector(".tx").textContent = text.replace(/\{name\}/g, E.P().name);
-    const s = t.querySelector(".say"); const tx = t.querySelector(".tx").textContent; s.style.display = voice || C.deviceVoice ? "" : "none"; s.onclick = () => { E.unlock(); voice ? E.playV(voice) : E.speak(tx); };
+    voice = voice || E.lastLumiVoice; const s = t.querySelector(".say"); const tx = t.querySelector(".tx").textContent; s.style.display = voice || C.deviceVoice ? "" : "none"; s.onclick = () => { E.unlock(); voice ? E.playV(voice) : E.speak(tx); };
     t.classList.add("on"); E.currentHint = voice;
   };
   E.P = () => C.players[E.child];
@@ -333,13 +342,13 @@
   E.oops = function (el) {
     E.sfx("soft"); if (el) E.anim(el, "wiggle", 520);
     if (Date.now() - lastOops < 2500) return; lastOops = Date.now();
-    E.lumi && E.lumi.sad(); E.playV(E.V(++oopsN % 2 ? 7 : 8));
+    E.lumi && E.lumi.sad(); E.playV(E.VK(++oopsN % 2 ? "Oopsie! Let's try again!" : "Take your time. I'm right here!"));
   };
   E.yay = function (el) { E.sfx("collect"); if (el) E.burst(el); };
   let idleT = null; E.hintTarget = null;
   E.idlePing = function () {
     clearTimeout(idleT);
-    idleT = setTimeout(() => { const t = typeof E.hintTarget === "function" ? E.hintTarget() : E.hintTarget; if (t && t.isConnected && !$("#dlg").classList.contains("on")) { E.lumi && E.lumi.point(t); if (!E.muted) E.playV(E.V(8)); } E.idlePing(); }, 14000);
+    idleT = setTimeout(() => { const t = typeof E.hintTarget === "function" ? E.hintTarget() : E.hintTarget; if (t && t.isConnected && !$("#dlg").classList.contains("on")) { E.lumi && E.lumi.point(t); if (!E.muted) E.playV(E.VK("Take your time. I'm right here!")); } E.idlePing(); }, 14000);
   };
   E.stars = n => document.querySelectorAll("#stars i").forEach((s, i) => s.classList.toggle("on", i < n));
   E.toastSmall = function (el, t) {
@@ -356,7 +365,7 @@
   E.toast = function (t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; $("#app").appendChild(d); setTimeout(() => d.remove(), 1700); };
   E.challengeDone = async function (n, msg) {
     E.stars(n); E.hintTarget = null; E.task(null);
-    E.sfx("win"); E.toast(msg || "Yay!"); E.confetti(60); E.playV(E.V(6)); await E.lumi.happy(); await wait(300);
+    E.sfx("win"); E.toast(msg || "Yay!"); E.confetti(60); E.playV(E.VK((E._yayN = (E._yayN || 0) + 1) % 2 ? "Yay! You're amazing!" : "Wonderful! You did it!") || E.V(6)); await E.lumi.happy(); await wait(300);
   };
 
   E.button = function (text, fn, where = {}) {
@@ -401,7 +410,7 @@
   E.treasure = function (key, name) {
     return new Promise(async res => {
       const ov = $("#ovTreasure"); const box = ov.querySelector(".treasure-img"); box.innerHTML = ""; box.appendChild(E.pic(key));
-      ov.querySelector("h2").textContent = name; addLumiPic(ov.querySelector(".card"), "lumi_cheer"); ov.classList.add("on"); E.sfx("magic"); E.confetti(100); E.playV(E.V(9));
+      ov.querySelector("h2").textContent = name; addLumiPic(ov.querySelector(".card"), "lumi_cheer"); ov.classList.add("on"); E.sfx("magic"); E.confetti(100); E.playV(E.VK("Hooray! You've discovered a magical treasure!")).then(() => { if (ov.classList.contains("on")) E.playV(E.VT("The " + name.replace(/^The /, "") + "!")); });
       ov.querySelector(".big-btn").onclick = () => { E.unlock(); ov.classList.remove("on"); res(); };
     });
   };
@@ -411,10 +420,10 @@
       step1.style.display = ""; step2.style.display = "none"; addLumiPic(ov.querySelector(".card"), "lumi_gift"); ov.classList.add("on");
       const gb = ov.querySelector(".giftbox"); gb.innerHTML = ""; gb.appendChild(E.pic("gift_box")); gb.className = "giftbox shake";
       ov.querySelector(".s1 h2").textContent = idx === 4 ? "The GRAND present!" : "A real present!";
-      E.playV(E.V(10));
+      E.playV(idx === 4 ? (E.VT("This is the grand present! Open it and find your very last clue card!") || E.V(10)) : (E.VT("Surprise! Aunty Nabila has a real Christmas present for you! Go and find it!") || E.V(10)));
       const openIt = async () => {
         E.unlock(); ov.querySelector(".s1 .big-btn").onclick = null; gb.onclick = null;
-        gb.className = "giftbox open"; E.sfx("magic"); E.burst(gb, 40); E.playV(E.V(11)); await wait(900);
+        gb.className = "giftbox open"; E.sfx("magic"); E.burst(gb, 40); E.playV(E.VT("Open your present and look for the magic clue card inside!") || E.V(11)); await wait(900);
         step1.style.display = "none"; step2.style.display = ""; keypad(idx, res, ov);
       };
       ov.querySelector(".s1 .big-btn").onclick = openIt; gb.onclick = openIt;
@@ -444,15 +453,15 @@
       E.unlock(); if (v.length !== code.length) return;
       if (v === code) {
         ok.disabled = true; box.className = "code good"; lock.className = "lock open"; E.sfx("magic"); E.sfx("win"); E.confetti(100); E.burst(lock, 40);
-        msg.textContent = "The magic lock is open! Wonderful!"; if (idx < 4) E.playV(E.V(14));
+        msg.textContent = "The magic lock is open! Wonderful!"; if (idx < 4) E.playV(E.VT("The magic lock is open! Wonderful! Let's go on our next adventure!") || E.V(14));
         await wait(1800); ok.remove(); ov.classList.remove("on"); res();
       } else {
-        box.className = "code bad"; lock.className = "lock shake"; E.sfx("soft"); E.playV(E.V(13));
+        box.className = "code bad"; lock.className = "lock shake"; E.sfx("soft"); E.playV(E.VT("Hmm, let's check that code again! You can do it!") || E.V(13));
         msg.textContent = "Hmm, let's check that code again! Look carefully at your card. You can do it!";
         await wait(700); box.className = "code"; lock.className = "lock";
       }
     };
     draw();
-    setTimeout(() => E.playV(E.V(12)), 2600);
+    setTimeout(() => E.playV(E.VT("Solve your card, then enter your secret code!") || E.V(12)), 3200);
   }
 })();
