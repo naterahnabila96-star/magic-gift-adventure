@@ -73,28 +73,74 @@
     await E.challengeDone(1, "Rainbow!");
     inv().innerHTML = "";
 
-    /* --- mission 2: find the companion's lost accessory --- */
-    const lost = p.companion === "rabbit" ? "deco_scarf_rainbow" : "acc_bow_pink";
-    await E.say("lumi", `The colours are back! Now let's find ${p.companionName}'s ${p.companion === "rabbit" ? "scarf" : "ribbon"}. Tap the snowy bushes to look behind them!`);
-    E.task(lost, p.companion === "rabbit" ? "Find Bunny's scarf!" : "Find Ellie's ribbon!");
-    const hideAt = Math.floor(Math.random() * 3); let found = null;
-    const bushes = [P(38, 72, 26, 78), P(60, 76, 52, 82), P(82, 72, 78, 78)].map((s, i) => {
-      const b = E.obj("snowbush", { x: s.x, y: s.y, w: 20, h: 15, cls: "tap" }); b.style.zIndex = 8; b.dataset.ok = i === hideAt ? "1" : "";
+    /* --- mission 2: find the companion's lost accessory behind one of three big bushes --- */
+    const isRab = p.companion === "rabbit";
+    const lost = isRab ? (E.has("dress_scarf_pink") ? "dress_scarf_pink" : "deco_scarf_rainbow") : "acc_bow_pink";
+    await E.say("lumi", `The colours are back! Now let's find ${p.companionName}'s ${isRab ? "scarf" : "ribbon"}. Tap the snowy bushes to look behind them!`);
+    E.task(lost, isRab ? "Find Bunny's scarf!" : "Find Ellie's ribbon!");
+    // stage: snowman steps back, friend comes forward and looks at the bushes, Lumi waits off-screen
+    const lumEl2 = document.querySelector(".screen.on #lumi"); if (lumEl2) lumEl2.style.visibility = "hidden";
+    snow.classList.remove("float"); snow.style.transition = "left .7s,top .7s,width .7s,height .7s,opacity .7s";
+    Object.assign(snow.style, { left: E.land() ? "80%" : "80%", top: E.land() ? "34%" : "35%", width: "calc(var(--u)*24)", height: "calc(var(--u)*35)", opacity: ".92", zIndex: 2 });
+    const bp = P(18, 48, 24, 46); buddy.style.transition = "left .7s,top .7s,width .7s,height .7s";
+    Object.assign(buddy.style, { left: bp.x + "%", top: bp.y + "%", width: "calc(var(--u)*30)", height: "calc(var(--u)*30)", zIndex: 9 }); buddy.classList.add("peek");
+    const BW = E.land() ? 24 : 42;
+    const spotsB = E.land() ? [[34, 70], [58, 76], [82, 70]] : [[27, 77], [73, 77], [54, 62]];
+    const hideAt = Math.floor(Math.random() * 3); let found = null, busy = false, lastTouch = Date.now(), hintN = 0, lastHint = -1;
+    const bushes = spotsB.map(([x, y], i) => {
+      const b = E.obj(E.has("snowbush_plain") ? "snowbush_plain" : "snowbush", { x, y, w: BW, h: BW * 244 / 457, cls: "tap bushbig" });
+      b.style.zIndex = y > 70 ? 12 : 8; b.style.animationDelay = (i * .45) + "s"; b.dataset.ok = "1"; b._x = x; b._y = y;
       E.tap(b, async () => {
-        if (found || b._looked) return; b._looked = true; E.anim(b, "wiggle", 520); E.sparkleAt(s.x, s.y - 4, 8); E.sfx("boing");
+        lastTouch = Date.now(); hideHand();
+        if (found || busy || b._looked) return; busy = true; b._looked = true; b.dataset.ok = "";
+        b.classList.add("shake"); E.sfx("boing"); await wait(650); b.classList.remove("shake");
+        E.sparkleAt(x, y - 6, 10);
         if (i === hideAt) {
-          found = E.obj(lost, { x: s.x, y: s.y - 9, w: 13, cls: "pop glow" }); found.style.zIndex = 30; found.dataset.ok = "1"; E.yay(found);
+          found = E.obj(lost, { x, y: y - BW * .45, w: isRab ? 20 : 16, cls: "pop glow tap" }); found.style.zIndex = 30; found.dataset.ok = "1"; E.yay(found);
+          bushes.forEach(o => { if (o !== b) o.classList.add("done"); }); b.classList.add("done");
+          busy = false;
           await E.say("lumi", "You found it! Now give it back to your friend. Drag it, or just tap it!");
+          lastTouch = Date.now();
           E.drag(found, { zones: [{ el: buddy, onDrop: giveBack }], auto: () => ({ el: buddy, onDrop: giveBack }) });
-        } else { E.sfx("soft"); await wait(300); E.toastSmall(b, "Not here!"); }
+        } else {
+          b.classList.add("done"); E.sfx("soft"); E.toastSmall(b, "Not here!"); E.playV(E.VK("Oopsie! Let's try again!")); busy = false;
+        }
       });
       return b;
     });
+    /* pointing hand: after 5 s without a tap, point at a bush that hasn't been checked (any of them, never the right one on purpose) */
+    const hand = document.createElement("div"); hand.className = "hint-hand"; hand.textContent = "👆"; E.layer.appendChild(hand);
+    function hideHand() { hand.classList.remove("on"); }
+    const onAny = () => { lastTouch = Date.now(); hideHand(); }; E.layer.addEventListener("pointerdown", onAny);
+    const hintT = setInterval(() => {
+      if (document.getElementById("dlg").classList.contains("on") || busy || hand.classList.contains("on")) return;
+      if (Date.now() - lastTouch < 5000) return;
+      let tx, ty;
+      if (found && found.isConnected) { const q = E.pos(found); tx = q.x; ty = q.y; }
+      else { const left = bushes.filter(o => !o._looked && o.isConnected); if (!left.length) return;
+        let pick = left[Math.floor(Math.random() * left.length)]; if (left.length > 1 && bushes.indexOf(pick) === lastHint) pick = left.find(o => o !== pick);
+        lastHint = bushes.indexOf(pick); tx = pick._x; ty = pick._y; }
+      Object.assign(hand.style, { left: tx + "%", top: ty + "%" }); hand.classList.add("on");
+      if (hintN++ % 2 === 0 && !E.muted) E.playV(E.VK("Take your time. I'm right here!"));
+      lastTouch = Date.now() - 1500;
+    }, 400);
     let returned = false;
-    function giveBack() { found.remove(); swapPic(buddy, compHappy()); E.anim(buddy, "bounce"); E.burst(buddy, 30); returned = true; }
-    E.hintTarget = () => found && found.isConnected ? found : bushes.find(b => !b._looked); E.idlePing();
-    await until(() => returned);
+    async function giveBack() {
+      if (returned || !found) return; returned = true; hideHand();
+      const q = E.pos(buddy), r = buddy.getBoundingClientRect(), st = E.stage().getBoundingClientRect();
+      const ny = q.y + (isRab ? .2 : -.32) * r.height / st.height * 100;
+      found.classList.remove("glow"); E.sfx("sparkle");
+      await E.fly(found, q.x, ny, 650, isRab ? .5 : .7);
+      E.burst(buddy, 24); found.classList.add("wrapfade"); await wait(260);
+      found.remove(); buddy.classList.remove("peek"); swapPic(buddy, compHappy()); buddy.classList.add("pop"); E.anim(buddy, "bounce"); E.burst(buddy, 30); E.sfx("win");
+    }
+    E.hintTarget = null;
+    await until(() => returned); await wait(700);
+    clearInterval(hintT); E.layer.removeEventListener("pointerdown", onAny); hand.remove();
     bushes.forEach(b => b.remove());
+    Object.assign(snow.style, { left: "56%", top: "44%", width: "calc(var(--u)*42)", height: "calc(var(--u)*61)", opacity: "1", zIndex: "" });
+    Object.assign(buddy.style, { left: bp.x + "%", top: bp.y + "%", width: "calc(var(--u)*22)", height: "calc(var(--u)*22)" });
+    if (lumEl2) lumEl2.style.visibility = "";
     await E.challengeDone(2, "Best friends!");
     await E.say(p.companion, p.companion === "rabbit" ? "Yay! My scarf! Thank you, Sabel darling! I'll hop along with you all the way!" : "Yay! My ribbon! Thank you, Baobei Sarah! I'll come with you on the whole adventure!");
 

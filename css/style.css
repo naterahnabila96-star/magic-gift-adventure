@@ -372,3 +372,17 @@ img{-webkit-user-drag:none;pointer-events:none}
 @keyframes readyglow{50%{box-shadow:0 4px 0 #b9802a,0 0 24px #ffd86bcc}}
 .wcard.empty{background:#efe4fb;box-shadow:inset 0 0 0 2px #e2d2f5;opacity:.55;pointer-events:none}
 .wcard{overflow:visible}.wcard::before{content:"";position:absolute;inset:11% 13% 9%;background:var(--img) center/contain no-repeat;filter:drop-shadow(0 3px 3px #7a52a033);transition:transform .2s}.wcard.on::before{transform:scale(1.06)}
+
+/* find-the-scarf bushes */
+.bushbig{animation:bushbob 2.4s ease-in-out infinite;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 calc(var(--u)*2) #ffe7a8) drop-shadow(0 6px 6px #6b3fa055);transition:opacity .5s,filter .5s}
+.bushbig::after{content:"";position:absolute;inset:-22% -8% -10%;border-radius:50%}
+@keyframes bushbob{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-53%) scale(1.035)}}
+.bushbig.shake{animation:bushshake .6s ease-in-out}
+@keyframes bushshake{0%,100%{transform:translate(-50%,-50%) rotate(0)}15%{transform:translate(-52%,-50%) rotate(-5deg)}35%{transform:translate(-48%,-50%) rotate(5deg)}55%{transform:translate(-52%,-50%) rotate(-4deg)}75%{transform:translate(-49%,-50%) rotate(3deg)}}
+.bushbig.done{animation:none;filter:drop-shadow(0 6px 6px #6b3fa040);opacity:.8}
+.peek{animation:peek 2.6s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes peek{0%,100%{transform:translate(-50%,-50%) rotate(6deg)}50%{transform:translate(-50%,-52%) rotate(10deg)}}
+.hint-hand{position:absolute;z-index:60;font-size:calc(var(--u)*13);line-height:1;pointer-events:none;opacity:0;transform:translate(-20%,10%);transition:opacity .3s;filter:drop-shadow(0 3px 4px #0005)}
+.hint-hand.on{opacity:1;animation:handtap 1s ease-in-out infinite}
+@keyframes handtap{0%,100%{transform:translate(-20%,10%)}50%{transform:translate(-20%,-8%) scale(.92)}}
+.wrapfade{transition:opacity .25s,transform .25s;opacity:0}
