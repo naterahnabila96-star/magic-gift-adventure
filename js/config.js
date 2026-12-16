@@ -27,6 +27,8 @@ window.CONFIG = {
         { word: "CUP", pic: "warm_milk", miss: 1 }
       ],
       dreamLine: "You want to grow up to be just like Mummy: loving, caring and kind. Mummy is so proud of you!",
+      mummyLine: "I love you forever, Sabel darling. Mummy is proud of everything about you.",
+      mummyLineAudio: "",   // e.g. "voice/mummy_sabel.m4a"
       lumiFinal: "Sabel darling, your laughter, playful spirit and caring heart make the world a happier place. Never stop being your wonderful little self.",
       codes: ["2512", "4826", "7315", "9624", "5831"]
     },
@@ -42,6 +44,8 @@ window.CONFIG = {
       route: "sarah",                      // Chapter 3: doll boutique, classroom, art
       teachWords: ["DOLL", "CAKE", "ELSA", "RUMI", "RAINBOW"],
       dreamLine: "You want to become a teacher. With your kind and patient heart, you will be a wonderful one!",
+      mummyLine: "I love you forever, Baobei Sarah. Mummy is proud of everything about you.",
+      mummyLineAudio: "",   // e.g. "voice/mummy_sarah.m4a"
       lumiFinal: "Baobei Sarah, your gentle heart, kindness and understanding bring happiness to everyone around you. One day, you might become a wonderful teacher who helps little children learn, grow and believe in themselves. Never stop sharing your beautiful heart.",
       codes: ["3148", "6275", "8492", "1563", "7946"]
     }
@@ -65,7 +69,7 @@ window.CONFIG = {
     "With all my love,",
     "Mummy"
   ],
-  mummyAudio: "",        // e.g. "mummy.mp3" if Mummy records her own message
+  mummyAudio: "",        // e.g. "voice/mummy_letter.m4a" when Mummy records her own message
   daddyMessage: [],      // Daddy's real words go here, one line per item. Left empty = no Daddy page.
   daddyAudio: "",
   sisterhood: ["Two little princesses.", "Two beautiful hearts.", "One magical sisterhood."],

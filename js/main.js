@@ -144,6 +144,7 @@
     // 4) Mummy (and optional Daddy) letters
     E.playV(E.VT("But wait! Mummy has a special message for you!") || E.V(16)); await wait(300);
     await letter("A special message from Mummy", C.mummyMessage, C.mummyAudio);
+    if (p.mummyLine) await letter("Just for you, " + p.callName, [p.mummyLine, "— Mummy"], p.mummyLineAudio);
     if (C.daddyMessage && C.daddyMessage.length) await letter("A special message from Daddy", C.daddyMessage, C.daddyAudio);
     // 5) certificate
     $("#cert").innerHTML = `<div class="k">CHRISTMAS ${C.year} CERTIFICATE</div><div class="w">Proudly presented to</div><div class="n">Princess ${p.name}</div><div class="t">${p.title}</div>
@@ -160,7 +161,7 @@
   async function letter(head, lines, audio) {
     const lv = $("#ovLetter"), msg = $("#letterMsg"), play = $("#letterPlay");
     $("#letterHead").textContent = head; msg.innerHTML = ""; lv.classList.add("on");
-    play.style.display = audio ? "" : "none"; play.onclick = () => { E.unlock(); E.play(audio); };
+    play.style.display = audio ? "" : "none"; play.onclick = () => { E.unlock(); E.play(audio); }; if (audio) setTimeout(() => E.play(audio), 400);
     for (const l of lines) { const p = document.createElement("p"); msg.appendChild(p); for (let i = 1; i <= l.length; i++) { p.textContent = l.slice(0, i); if (i % 2 === 0) await wait(18); } msg.scrollTop = 1e6; await wait(220); }
     E.burst(msg, 30);
     await tap($("#letterBtn")); lv.classList.remove("on");
