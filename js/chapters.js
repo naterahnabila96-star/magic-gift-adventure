@@ -103,13 +103,14 @@
     await E.say("lumi", "Now let's dress up the snowman! Tap anything you like to put it on him. Tap again to swap. There's no wrong way!");
     E.task("deco_hat", "Dress the snowman your way!");
     snow.classList.remove("float");
-    const SLOTS = { head: [50, 6, 44], ears: [50, 11, 72], nose: [53, 29, 15], neck: [50, 62, 40], body: [50, 74, 12] };
+    const SLOTS = { head: [50, 4, 68], nose: [53, 29, 15], neck: [50, 54, 50] };
+    const POS = { deco_tophat: [50, 1, 56] };
     const items = [["deco_hat", "head"], ["deco_tophat", "head"], ["deco_carrot", "nose"], ["deco_scarf_rainbow", "neck"]];
     let dressed = new Set();
     tray(items.map(([key, slot]) => ({ key, group: slot })), it => {
       const on = snow.querySelector(`[data-slot="${it.group}"]`);
       if (on && on.dataset.key === it.key) { wear(snow, it.group, null); dressed.delete(it.group); }
-      else { wear(snow, it.group, it.key, SLOTS[it.group]); dressed.add(it.group); E.burst(snow, 10); E.anim(snow, "bounce"); }
+      else { wear(snow, it.group, it.key, POS[it.key] || SLOTS[it.group]); dressed.add(it.group); E.burst(snow, 10); E.anim(snow, "bounce"); }
       if (dressed.size >= 2 && !snow._happy && E.has("snowman_plain_happy")) { snow._happy = true; const keep = [...snow.querySelectorAll("[data-slot]")]; swapPic(snow, "snowman_plain_happy"); keep.forEach(k => snow.appendChild(k)); E.sfx("sparkle"); }
     });
     let finished = false, btn = null;
@@ -281,10 +282,16 @@
   }
 
   /* ----- Sarah: doll boutique, classroom, art ----- */
-  const DOLL_SLOTS = { hair: [78, 10, 22], head: [50, 6, 42], neck: [50, 51, 20], feet: [50, 95, 34] };
+  const DOLL_SLOTS = { hair: [75, 16, 22], hairL: [26, 16, 22], head: [50, 12, 46] };
+  const DOLL_POS = { acc_tiara: [50, 9, 36] };
+  /* bows go on both pigtails (covering the doll's own bows); headbands/tiara on top of the head */
+  function dollWear(d, slot, key) {
+    if (slot === "hair") { wear(d, "hair", key, DOLL_SLOTS.hair); wear(d, "hairL", key, DOLL_SLOTS.hairL); }
+    else wear(d, slot, key, key ? (DOLL_POS[key] || DOLL_SLOTS[slot]) : undefined);
+  }
   function dollEl(x, y, w, look) {
     const d = E.obj(look.dress || "doll_base", { x, y, w, h: w * 1.45 }); d.classList.add("doll");
-    Object.entries(look.acc || {}).forEach(([slot, key]) => wear(d, slot, key, DOLL_SLOTS[slot]));
+    Object.entries(look.acc || {}).forEach(([slot, key]) => { if (slot === "hair" || slot === "head") dollWear(d, slot, key); });
     return d;
   }
   async function sarahRoute(p) {
@@ -299,9 +306,9 @@
     const dresses = ["doll_pink", "doll_purple", "doll_rainbow", "doll_casual", "doll_pyjamas", "doll_base"];
     const t1 = tray(dresses.map(k => ({ key: k, group: "dress" })), it => { look.dress = it.key; const keep = [...doll.querySelectorAll("[data-slot]")]; swapPic(doll, it.key); keep.forEach(k => doll.appendChild(k)); E.anim(doll, "twirl", 700); E.burst(doll, 14); changes++; }, { bottom: E.land() ? "24%" : "27%" });
     t1.classList.add("dress-tray");
-    tray([["acc_bow_pink", "hair"], ["acc_bow_purple", "hair"], ["acc_bow_rainbow", "hair"], ["acc_band_pink", "head"], ["acc_band_purple", "head"], ["acc_tiara", "head"], ["acc_necklace", "neck"], ["acc_shoes_pink", "feet"], ["acc_shoes_purple", "feet"]].map(([key, group]) => ({ key, group })), it => {
-      if (look.acc[it.group] === it.key) { delete look.acc[it.group]; wear(doll, it.group, null); }
-      else { look.acc[it.group] = it.key; wear(doll, it.group, it.key, DOLL_SLOTS[it.group]); E.sfx("sparkle"); }
+    tray([["acc_bow_pink", "hair"], ["acc_bow_purple", "hair"], ["acc_bow_rainbow", "hair"], ["acc_band_pink", "head"], ["acc_band_purple", "head"], ["acc_tiara", "head"]].map(([key, group]) => ({ key, group })), it => {
+      if (look.acc[it.group] === it.key) { delete look.acc[it.group]; dollWear(doll, it.group, null); }
+      else { look.acc[it.group] = it.key; dollWear(doll, it.group, it.key); E.sfx("sparkle"); }
       changes++;
     }).style.bottom = E.land() ? "10%" : "13%";
     let done = false, btn = null;
@@ -448,7 +455,7 @@
     const HS = { hair: [70, 14, 22], head: [50, 6, 34] };
     let changes = 0, dress = "outfit_purple";
     tray(["outfit_purple", "outfit_pink", "outfit_rainbow", "outfit_blue", "outfit_green", "outfit_yellow"].map(k => ({ key: k, group: "dress" })), it => { const keep = [...model.querySelectorAll("[data-slot]")]; dress = it.key; swapPic(model, it.key); keep.forEach(k => model.appendChild(k)); E.anim(model, "twirl", 700); E.burst(model, 14); changes++; }, { bottom: E.land() ? "24%" : "27%" }).classList.add("dress-tray");
-    tray([["acc_bow_pink", "hair"], ["acc_bow_purple", "hair"], ["acc_bow_rainbow", "hair"], ["acc_band_pink", "head"], ["acc_band_purple", "head"], ["acc_tiara", "head"]].map(([key, group]) => ({ key, group })), it => {
+    tray([["acc_bow_pink", "hair"], ["acc_bow_purple", "hair"], ["acc_bow_rainbow", "hair"]].map(([key, group]) => ({ key, group })), it => {
       if (look[it.group] === it.key) { delete look[it.group]; wear(model, it.group, null); } else { look[it.group] = it.key; wear(model, it.group, it.key, HS[it.group]); E.sfx("sparkle"); }
       changes++;
     }).style.bottom = E.land() ? "10%" : "13%";
