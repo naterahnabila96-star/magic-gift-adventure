@@ -83,7 +83,7 @@
     snow.classList.remove("float"); snow.style.transition = "left .7s,top .7s,width .7s,height .7s,opacity .7s";
     Object.assign(snow.style, { left: E.land() ? "80%" : "80%", top: E.land() ? "34%" : "35%", width: "calc(var(--u)*24)", height: "calc(var(--u)*35)", opacity: ".92", zIndex: 2 });
     const bp = P(18, 48, 24, 46); buddy.style.transition = "left .7s,top .7s,width .7s,height .7s";
-    Object.assign(buddy.style, { left: bp.x + "%", top: bp.y + "%", width: "calc(var(--u)*30)", height: "calc(var(--u)*30)", zIndex: 9 }); buddy.classList.add("peek");
+    Object.assign(buddy.style, { left: bp.x + "%", top: bp.y + "%", width: "calc(var(--u)*30)", height: "calc(var(--u)*30)", zIndex: 9 }); buddy.classList.add("peeking");
     const BW = E.land() ? 24 : 42;
     const spotsB = E.land() ? [[34, 70], [58, 76], [82, 70]] : [[27, 77], [73, 77], [54, 62]];
     const hideAt = Math.floor(Math.random() * 3); let found = null, busy = false, lastTouch = Date.now(), hintN = 0, lastHint = -1;
@@ -132,7 +132,7 @@
       found.classList.remove("glow"); E.sfx("sparkle");
       await E.fly(found, q.x, ny, 650, isRab ? .5 : .7);
       E.burst(buddy, 24); found.classList.add("wrapfade"); await wait(260);
-      found.remove(); buddy.classList.remove("peek"); swapPic(buddy, compHappy()); buddy.classList.add("pop"); E.anim(buddy, "bounce"); E.burst(buddy, 30); E.sfx("win");
+      found.remove(); buddy.classList.remove("peeking"); swapPic(buddy, compHappy()); buddy.classList.add("pop"); E.anim(buddy, "bounce"); E.burst(buddy, 30); E.sfx("win");
     }
     E.hintTarget = null;
     await until(() => returned); await wait(700);
@@ -151,7 +151,7 @@
     E.task("dress_hat_red", "Dress the snowman your way!");
     snow.classList.remove("float"); snow.classList.add("model");
     const SW = E.land() ? 28 : 50, SNOW_AR = 640 / 441;               // keeps the picture's own shape so fitting is exact
-    Object.assign(snow.style, { left: E.land() ? "30%" : "52%", top: E.land() ? "50%" : "38%", width: `calc(var(--u)*${SW})`, height: `calc(var(--u)*${SW * SNOW_AR})`, zIndex: 10 });
+    Object.assign(snow.style, { left: E.land() ? "30%" : "52%", top: E.land() ? "50%" : `calc(23% + min(calc(var(--u)*${SW * SNOW_AR / 2}), 17vh))`, width: E.land() ? `calc(var(--u)*${SW})` : `min(calc(var(--u)*${SW}), calc(34vh/${SNOW_AR}))`, height: E.land() ? `calc(var(--u)*${SW * SNOW_AR})` : `min(calc(var(--u)*${SW * SNOW_AR}), 34vh)`, zIndex: 10 });
     const lumEl = document.querySelector(".screen.on #lumi"); if (lumEl) lumEl.style.visibility = "hidden";
     /* fitting table, measured on the snowman picture: width (share of snowman width), anchor point on the accessory,
        target point on the snowman, tilt, layer, contact shadow */
@@ -393,6 +393,7 @@
     const look = { dress: "doll_base", acc: {} }; E.dollLook = look;
     const DW = E.land() ? 26 : 50;
     const doll = dollEl(50, E.land() ? 42 : 36, DW, look); doll.style.zIndex = 10;
+    if (!E.land()) Object.assign(doll.style, { height: `min(calc(var(--u)*${DW * 593 / 392}), 36vh)`, width: `min(calc(var(--u)*${DW}), calc(36vh*392/593))`, top: "calc(17% + min(calc(var(--u)*" + (DW * 593 / 392 / 2) + "), 18vh) + 1%)" });
     const lumD = document.querySelector(".screen.on #lumi"); if (lumD) lumD.style.visibility = "hidden";
     let changes = 0;
     const CATS = [["dress", "Dresses", "doll_pink", ["doll_pink", "doll_purple", "doll_rainbow", "doll_casual", "doll_pyjamas", "doll_base"]],
