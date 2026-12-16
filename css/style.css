@@ -340,3 +340,35 @@ img{-webkit-user-drag:none;pointer-events:none}
 .witem.none.dim{opacity:.35}
 .done-pill{position:absolute;z-index:41;left:50%;transform:translateX(-50%);bottom:calc(3% + clamp(150px,40vmin,186px));border:0;border-radius:999px;padding:9px 22px;background:linear-gradient(#ffe48a,#f2b93c);color:#5a3410;font:700 clamp(15px,4vmin,19px) 'Fredoka';box-shadow:0 4px 0 #b9802a,0 6px 16px #0003}
 .wtab.nudge{animation:nudge 1.6s ease-in-out infinite}@keyframes nudge{50%{box-shadow:0 0 0 3px #ffd86b99}}
+
+/* ===== snowman wardrobe v2 ===== */
+.task.wide{width:max-content;max-width:92%;padding:5px 14px 5px 5px;gap:10px}
+.task.wide .ic{width:42px;height:42px}
+.task.wide .tx{white-space:nowrap;font-size:clamp(15px,4.2vmin,20px)}
+.task.wide .say{width:34px;height:34px}
+.worn.sh img{filter:drop-shadow(0 3px 2px rgba(90,60,120,.28))}
+.wardrobe2{position:absolute;z-index:40;left:50%;bottom:2.2%;transform:translateX(-50%);width:min(94%,540px);
+  background:linear-gradient(#f7efff,#ecdcff);border-radius:28px;padding:10px 12px 12px;box-shadow:0 0 0 4px #b98be6,0 0 0 7px #ffffffaa,0 14px 30px #3a1b6a55;display:flex;flex-direction:column;gap:8px}
+.wardrobe2.rise{animation:wrise .5s cubic-bezier(.2,1.3,.4,1)}@keyframes wrise{from{transform:translate(-50%,40%);opacity:0}}
+.wtabs2{display:flex;gap:6px;background:#d9c2f3;border-radius:20px;padding:4px}
+.wtab2{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;border:0;border-radius:16px;padding:5px 2px;background:transparent;color:#6a3d9a;font:700 clamp(13px,3.7vmin,17px) 'Fredoka',sans-serif;position:relative;transition:background .25s,transform .2s}
+.wtab2 .wic{width:clamp(24px,6.5vmin,32px);height:clamp(24px,6.5vmin,32px);position:relative}.wtab2 .wic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.wtab2.on{background:linear-gradient(#fff8dc,#ffe7a3);color:#5a3410;box-shadow:0 3px 0 #e2b24e;transform:translateY(-1px)}
+.wtab2.has::after{content:"✓";position:absolute;top:-5px;right:-2px;width:16px;height:16px;border-radius:50%;background:#7ed37a;color:#fff;font:700 11px/16px 'Fredoka';box-shadow:0 1px 3px #0003}
+.wtab2.nudge{animation:nudge 1.6s ease-in-out infinite}
+.wgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:2px}
+.wgrid.swap .wcard{animation:cardin .35s both}.wgrid.swap .wcard:nth-child(2){animation-delay:.04s}.wgrid.swap .wcard:nth-child(3){animation-delay:.08s}.wgrid.swap .wcard:nth-child(4){animation-delay:.12s}.wgrid.swap .wcard:nth-child(5){animation-delay:.16s}
+@keyframes cardin{from{opacity:0;transform:translateY(10px) scale(.9)}}
+.wcard{position:relative;aspect-ratio:1.3;border:0;border-radius:20px;background:radial-gradient(circle at 50% 40%,#fff,#f1e6ff);box-shadow:0 0 0 2px #e3d0f7,0 4px 0 #d3bdee;padding:0;transition:transform .18s,box-shadow .2s}
+.wcard img{position:absolute;left:14%;top:13%;width:72%;height:74%;object-fit:contain;filter:drop-shadow(0 3px 3px #7a52a033)}
+.wcard:active{transform:scale(.94)}
+.wcard.on{background:radial-gradient(circle at 50% 40%,#fffdf2,#fff1c7);box-shadow:0 0 0 3px #f2c14e,0 4px 0 #d9a23a,0 0 16px #ffd86b88}
+.wcard .tick{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;background:#f2c14e;color:#fff;font:700 14px/24px 'Fredoka';box-shadow:0 2px 4px #0003;transform:scale(0);transition:transform .25s cubic-bezier(.3,1.8,.5,1)}
+.wcard.on .tick{transform:scale(1)}
+.wcard.picked{animation:picked .45s}@keyframes picked{40%{transform:scale(1.08)}}
+.whint{text-align:center;color:#8a64b8;font:500 clamp(11px,3vmin,13px) 'Fredoka'}
+.wdone{border:0;border-radius:999px;padding:10px;background:#e7dbf5;color:#a58cc4;font:700 clamp(16px,4.4vmin,20px) 'Fredoka';transition:all .3s}
+.wdone.ready{background:linear-gradient(#ffe48a,#f2b93c);color:#5a3410;box-shadow:0 4px 0 #b9802a,0 0 14px #ffd86b88;animation:readyglow 2s ease-in-out infinite}
+@keyframes readyglow{50%{box-shadow:0 4px 0 #b9802a,0 0 24px #ffd86bcc}}
+.wcard.empty{background:#efe4fb;box-shadow:inset 0 0 0 2px #e2d2f5;opacity:.55;pointer-events:none}
+.wcard{overflow:visible}.wcard::before{content:"";position:absolute;inset:11% 13% 9%;background:var(--img) center/contain no-repeat;filter:drop-shadow(0 3px 3px #7a52a033);transition:transform .2s}.wcard.on::before{transform:scale(1.06)}
