@@ -132,62 +132,50 @@
     await E.say("fox", "Grrrumble! Oh, excuse me! We forest animals haven't eaten all day...");
     await E.say("lumi", "Let's make a magical Christmas picnic and share it with everyone! First, find the yummy food hiding in the forest.");
 
-    /* --- mission 1: explore and collect --- */
+    /* --- mission 1: find the food; each one hops straight into the basket --- */
     E.task("basket", "Find all the yummy food!");
-    const spots = shuffle([P(10, 30, 14, 40), P(30, 26, 46, 35), P(52, 32, 84, 42), P(88, 28, 16, 58), P(22, 58, 82, 60), P(78, 60, 50, 70)]);
+    const bp = P(50, 84, 50, 84); const basket = E.obj("basket", { x: bp.x, y: bp.y, w: 26, h: 20 }); basket.style.zIndex = 10;
+    const spots = shuffle([P(10, 30, 14, 40), P(30, 26, 46, 35), P(52, 32, 84, 42), P(88, 28, 62, 54), P(22, 58, 82, 62), P(78, 60, 40, 66)]);
     let got = 0; const fels = p.picnic.map((f, i) => {
-      const s = spots[i % spots.length], el = E.obj("food_" + f, { x: s.x, y: s.y, w: 17, cls: "float tap" }); el.style.zIndex = 20; el.style.opacity = ".9"; el.dataset.ok = "1"; el.style.animationDelay = i * .3 + "s";
-      E.tap(el, async () => { if (el._got) return; el._got = true; E.yay(el); await E.fly(el, 50, 94, 600, .3); el.remove(); E.invAdd("food_" + f); got++; });
+      const s = spots[i % spots.length], el = E.obj("food_" + f, { x: s.x, y: s.y, w: 17, cls: "float tap" }); el.style.zIndex = 20; el.dataset.ok = "1"; el.style.animationDelay = i * .3 + "s";
+      E.tap(el, async () => { if (el._got) return; el._got = true; el.dataset.ok = ""; E.yay(el); await E.fly(el, bp.x, bp.y - 4, 600, .3); el.remove(); E.anim(basket, "bounce"); got++; });
       return el;
     });
     E.hintTarget = () => fels.find(e => !e._got); E.idlePing();
     await until(() => got === p.picnic.length);
-    await E.challengeDone(1, "Found it all!");
+    E.burst(basket, 30);
+    await E.challengeDone(1, "Picnic ready!");
 
-    /* --- mission 2: pack the picnic basket --- */
-    inv().innerHTML = "";
-    await E.say("lumi", "Now let's pack our picnic basket! Drag each food into the basket, or just tap it.");
-    E.task("basket", "Pack the picnic basket!");
-    const bp = P(50, 48, 50, 44); const basket = E.obj("basket", { x: bp.x, y: bp.y, w: 30, h: 26 }); basket.style.zIndex = 10;
-    let packed = 0;
-    const tray2 = p.picnic.map((f, i) => {
-      const n = p.picnic.length, x = E.land() ? 50 + (i - (n - 1) / 2) * 12 : 50 + (i - (n - 1) / 2) * (88 / n), el = E.obj("food_" + f, { x, y: E.land() ? 82 : 76, w: 15, cls: "pop" });
-      el.style.zIndex = 30; el.dataset.ok = "1";
-      const drop = () => { el.remove(); packed++; E.yay(basket); E.anim(basket, "bounce"); };
-      E.drag(el, { zones: [{ el: basket, onDrop: drop }], auto: () => ({ el: basket, onDrop: drop }) });
-      return el;
-    });
-    E.hintTarget = () => tray2.find(e => e.isConnected); E.idlePing();
-    await until(() => packed === p.picnic.length);
-    E.burst(basket, 40);
-    await E.challengeDone(2, "Picnic ready!");
-
-    /* --- mission 3: share with the hungry animals --- */
+    /* --- mission 2: each animal shows the food it wants; tap that food to give it --- */
     await E.say("lumi", "Here come our hungry friends! Tap a food, then tap an animal to share it. Everyone gets a treat!");
-    E.task("food_" + p.picnic[0], "Share food with every animal!");
-    E.fly(basket, E.land() ? 50 : 50, E.land() ? 78 : 80, 500, .8);
-    const guests = [["animal_fox", "Little Fox", P(26, 34, 22, 30)], ["animal_owl", "Owl", P(74, 30, 78, 26)], ["pip_sad", "Little Fawn", P(28, 58, 24, 54)], [compHappy(), p.companionName, P(72, 58, 76, 54)]];
-    let fed = 0, chosen = null;
-    const gEls = guests.map(([k, name, s]) => {
-      const g = E.obj(k, { x: s.x, y: s.y, w: 20, cls: "pop tap" }); g.style.zIndex = 12; g.dataset.ok = "1";
-      const bub = document.createElement("div"); bub.className = "think"; bub.textContent = "?"; g.appendChild(bub);
-      E.tap(g, async () => {
-        if (g._fed) { E.anim(g, "wiggle", 400); return; }
-        if (!chosen) { E.anim(g, "wiggle", 400); E.toastSmall(g, "Pick a food first!"); return; }
-        const f = chosen; chosen = null; document.querySelectorAll(".tray .chip.sel").forEach(c => c.classList.remove("sel"));
-        const fl = E.obj("food_" + f, { x: 50, y: 80, w: 12 }); fl.style.zIndex = 40; await E.fly(fl, s.x, s.y, 500, .6); fl.remove();
-        g._fed = true; g.dataset.ok = ""; bub.textContent = "♥"; bub.classList.add("love"); fed++;
-        if (k === "pip_sad") swapPic(g, "pip_happy"), g.appendChild(bub);
-        E.sfx("pop"); E.anim(g, "nom", 900); E.burst(g, 16); E.playV(E.VT("Nom nom nom! Yummy!"));
-        E.toastSmall(g, ["Nom nom nom!", "Yummy!", "Thank you!", "Mmm, delicious!"][fed % 4]);
-      });
+    E.task("basket", "Give each friend the food they want!");
+    const guests = [["animal_fox", P(26, 34, 24, 38)], ["animal_owl", P(74, 30, 76, 37)], ["pip_sad", P(28, 58, 24, 60)], [compHappy(), P(72, 58, 76, 60)]];
+    const wants = shuffle([...p.picnic]).slice(0, guests.length);
+    let fed = 0;
+    const gEls = guests.map(([k, s], gi) => {
+      const g = E.obj(k, { x: s.x, y: s.y, w: 20, cls: "pop" }); g.style.zIndex = 12; g._want = wants[gi]; g._s = s;
+      const bub = document.createElement("div"); bub.className = "think want"; bub.appendChild(E.pic("food_" + wants[gi])); g.appendChild(bub); g._bub = bub;
       return g;
     });
     buddy.remove();
-    tray(p.picnic.map(f => ({ key: "food_" + f, group: "food" })), it => { chosen = it.key.replace("food_", ""); });
-    E.hintTarget = () => chosen ? gEls.find(g => !g._fed) : document.querySelector(".tray .chip"); E.idlePing();
-    await until(() => fed === 4);
-    document.querySelector(".tray").remove();
+    const n = wants.length, order = shuffle([...wants]);
+    const foods = order.map((f, i) => {
+      const x = E.land() ? 50 + (i - (n - 1) / 2) * 12 : 50 + (i - (n - 1) / 2) * 22;
+      const el = E.obj("food_" + f, { x, y: E.land() ? 72 : 74, w: 16, cls: "pop tap" }); el.style.zIndex = 30; el.dataset.ok = "1";
+      E.tap(el, async () => {
+        if (el._used) return; const g = gEls.find(q => q._want === f && !q._fed); if (!g) return;
+        el._used = true; el.dataset.ok = ""; g._fed = true;
+        await E.fly(el, g._s.x, g._s.y, 550, .6); el.remove();
+        g._bub.remove(); if (g.querySelector("img") && g._want && E.has("pip_happy") && g.dataset.key === "pip_sad") swapPic(g, "pip_happy");
+        E.sfx("pop"); E.anim(g, "nom", 900); E.burst(g, 14); E.playV(E.VT("Nom nom nom! Yummy!"));
+        E.toastSmall(g, ["Nom nom nom!", "Yummy!", "Thank you!", "Mmm, delicious!"][fed % 4]); fed++;
+        if (fed === 2) { E.stars(2); E.sfx("sparkle"); }
+      });
+      return el;
+    });
+    E.hintTarget = () => foods.find(e => !e._used); E.idlePing();
+    await until(() => fed === n);
+    await wait(900); basket.remove();
     gEls.forEach(g => E.anim(g, "bounce")); E.confetti(90);
     await E.challengeDone(3, "Sharing is caring!");
     await E.say("fox", "That was the best Christmas picnic ever! You have such a kind heart, little princess!");
@@ -230,13 +218,13 @@
     ans.onclick = async () => {
       E.unlock(); E.idlePing(); ans.classList.remove("hint");
       if (state === "ringing") {
-        stopRing(); state = "talking"; calls++; st.textContent = "on the phone"; face("lumi_cheer"); E.sfx("pop");
+        stopRing(); state = "talking"; calls++; E.task(null); st.textContent = "on the phone"; face("lumi_cheer"); E.sfx("pop");
         if (calls === 1) {
           await E.say("lumi", "Hello, Sabel darling! Hehehe! I heard you LOVE toy phones. Press the number buttons... I'll make funny faces!");
           E.task("lumi_face", "Press the numbers, then hang up!"); end.dataset.ok = "1"; end.classList.add("hint");
         } else {
           await E.say("lumi", "Hello again, my little princess! I have a secret mission for you: help me wrap a magical present! Hang up and let's go!");
-          end.dataset.ok = "1"; end.classList.add("hint");
+          E.task("lumi_face", "Hang up the phone!"); end.dataset.ok = "1"; end.classList.add("hint");
         }
       } else if (state === "idle" && dial.length) {             // call Lumi back
         st.textContent = "calling Lumi..."; state = "dialing"; E.sfx("ring"); await wait(1200); state = "ringing"; ans.onclick();
