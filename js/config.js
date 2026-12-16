@@ -77,6 +77,23 @@ window.CONFIG = {
      The game finds the recording by matching the sentence it is about to show.
      Cues were matched automatically from the pauses; adjust a number if a line is cut off. */
   voiceFiles: {
+    "voice/lumi_sabel.mp3": [
+      [0, 4.94, "Hello, Sabel darling! I'm Lumi, the little Christmas reindeer!"],
+      [5.33, 11.91, "Look, Sabel! A little rabbit is hopping over. Hello, little Bunny! You look a bit sad..."],
+      [12.4, 19.1, "The colours are back! Now let's find Bunny's scarf. Tap the snowy bushes to look behind them!"],
+      [19.54, 27.04, "Ooh, what's that sound? Ring ring! A magical toy phone! I wonder who's calling?"],
+      [27.47, 36.4, "Hello, Sabel darling! Hehehe! I heard you love toy phones. Press the number buttons... I'll make funny faces!"],
+      [36.73, 48.31, "Hello again, my little princess! I have a secret mission for you: help me wrap a magical present! Hang up and let's go!"],
+      [48.66, 51.41, "Bye-bye! Talk to you soon!"],
+      [51.76, 58.72, "Let's wrap a present for Santa's sleigh! Pick a paper colour, a bow and some stickers. Mix them any way you like!"],
+      [58.97, 66.31, "Last one! Look at the picture and the word. One letter is missing. Find the same letter and put it in the empty box!"],
+      [66.52, 69.36, "Well done! Here's the next word!"],
+      [69.62, 78.03, "But first, every princess needs a beautiful outfit! Sabel darling, let's get you dressed for the royal party!"],
+      [78.42, 87.38, "Welcome to the Rainbow Waterpark and Playground! Bunny wants to play. Tap the slide, the swim ring and the blocks!"],
+      [87.72, 95.88, "You want to grow up to be just like Mummy: loving, caring and kind. Mummy is so proud of you!"],
+      [96.25, 107.21, "Sabel darling, your laughter, playful spirit and caring heart make the world a happier place. Never stop being your wonderful little self."],
+      [107.76, 112.27, "Princess Sabel, the Princess of Joy and Kindness!"]
+    ],
     "voice/lumi_3_story.mp3": [
       [0, 6.92, "Oh no! The princess kingdom has lost its magical light! Let's make it sparkle again!"],
       [7.14, 14.33, "The magic crystals are floating in the water! Catch six of them to bring back the kingdom's rainbow light!"],
