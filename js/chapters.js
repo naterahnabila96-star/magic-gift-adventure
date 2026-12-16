@@ -373,7 +373,7 @@
     else wear(d, slot, key, key ? (DOLL_POS[key] || DOLL_SLOTS[slot]) : undefined);
   }
   function dollEl(x, y, w, look) {
-    const d = E.obj(look.dress || "doll_base", { x, y, w, h: w * 1.45 }); d.classList.add("doll");
+    const d = E.obj(look.dress || "doll_base", { x, y, w, h: w * 589 / 419 }); d.classList.add("doll");
     Object.entries(look.acc || {}).forEach(([slot, key]) => { if (slot === "hair" || slot === "head") dollWear(d, slot, key); });
     return d;
   }
@@ -382,22 +382,49 @@
     /* mission 1: doll boutique */
     await E.say("lumi", "Baobei Sarah, welcome to the Magical Doll Boutique! This little doll is going to a Christmas party, but she needs an outfit. Can you dress her up?");
     L.side("right");
+    const taskEl = document.getElementById("task"); taskEl.classList.add("wide");
     E.task("doll_base", "Dress the doll any way you like!");
     const look = { dress: "doll_base", acc: {} }; E.dollLook = look;
-    const doll = dollEl(50, E.land() ? 40 : 38, E.land() ? 30 : 40, look); doll.style.zIndex = 10;
+    const DW = E.land() ? 26 : 46;
+    const doll = dollEl(50, E.land() ? 42 : 36, DW, look); doll.style.zIndex = 10;
+    const lumD = document.querySelector(".screen.on #lumi"); if (lumD) lumD.style.visibility = "hidden";
     let changes = 0;
-    const dresses = ["doll_pink", "doll_purple", "doll_rainbow", "doll_casual", "doll_pyjamas", "doll_base"];
-    const t1 = tray(dresses.map(k => ({ key: k, group: "dress" })), it => { look.dress = it.key; const keep = [...doll.querySelectorAll("[data-slot]")]; swapPic(doll, it.key); keep.forEach(k => doll.appendChild(k)); E.anim(doll, "twirl", 700); E.burst(doll, 14); changes++; }, { bottom: E.land() ? "24%" : "27%" });
-    t1.classList.add("dress-tray");
-    tray([["acc_bow_pink", "hair"], ["acc_bow_purple", "hair"], ["acc_bow_rainbow", "hair"], ["acc_band_pink", "head"], ["acc_band_purple", "head"], ["acc_tiara", "head"]].map(([key, group]) => ({ key, group })), it => {
-      if (look.acc[it.group] === it.key) { delete look.acc[it.group]; dollWear(doll, it.group, null); }
-      else { look.acc[it.group] = it.key; dollWear(doll, it.group, it.key); E.sfx("sparkle"); }
-      changes++;
-    }).style.bottom = E.land() ? "10%" : "13%";
-    let done = false, btn = null;
-    const chk = setInterval(() => { if (changes >= 3 && !btn) btn = E.button("She's ready! ✓", () => { done = true; }, { bottom: "42%" }); }, 300);
-    E.hintTarget = () => btn || document.querySelector(".tray .chip"); E.idlePing();
-    await until(() => done); clearInterval(chk); btn.remove(); document.querySelectorAll(".tray").forEach(t => t.remove());
+    const CATS = [["dress", "Dresses", "doll_pink", ["doll_pink", "doll_purple", "doll_rainbow", "doll_casual", "doll_pyjamas", "doll_base"]],
+                  ["hair", "Bows", "acc_bow_pink", ["acc_bow_pink", "acc_bow_purple", "acc_bow_rainbow"]],
+                  ["head", "Tiaras", "acc_tiara", ["acc_band_pink", "acc_band_purple", "acc_tiara"]]];
+    const isOn = (c, k) => c === "dress" ? look.dress === k : look.acc[c] === k;
+    function pickItem(c, k) {
+      if (c === "dress") { if (look.dress === k) return false; look.dress = k; const keep = [...doll.querySelectorAll("[data-slot]")]; swapPic(doll, k); keep.forEach(x => doll.appendChild(x)); E.anim(doll, "twirl", 700); E.burst(doll, 14); }
+      else if (look.acc[c] === k) { delete look.acc[c]; dollWear(doll, c, null); E.sfx("soft"); return true; }
+      else { look.acc[c] = k; dollWear(doll, c, k); doll.querySelectorAll(`[data-slot^="${c}"]`).forEach(x => x.classList.add("equip")); E.burst(doll, 10); }
+      E.sfx("sparkle"); return true;
+    }
+    const wr = document.createElement("div"); wr.className = "wardrobe2 rise";
+    wr.innerHTML = `<div class="wtabs2">${CATS.map(([c, n]) => `<button class="wtab2" data-c="${c}"><span class="wic"></span><span>${n}</span></button>`).join("")}</div>
+      <div class="wgrid"></div><div class="whint">Tap to choose · tap a bow or tiara again to take it off</div><button class="wdone" disabled>She's ready! ✓</button>`;
+    E.layer.appendChild(wr);
+    wr.querySelectorAll(".wtab2").forEach((b, i) => b.querySelector(".wic").appendChild(pic(CATS[i][2])));
+    const grid = wr.querySelector(".wgrid"), doneB = wr.querySelector(".wdone"); let cur = null, done = false; const touched = new Set();
+    function showCat(c) {
+      cur = c; wr.querySelectorAll(".wtab2").forEach(b => b.classList.toggle("on", b.dataset.c === c));
+      const list = CATS.find(x => x[0] === c)[3]; grid.innerHTML = ""; grid.classList.remove("swap"); void grid.offsetWidth; grid.classList.add("swap");
+      list.forEach(k => { const b = document.createElement("button"); b.className = "wcard tall"; b.dataset.k = k; b.dataset.ok = "1";
+        b.innerHTML = `<span class="tick">✓</span>`; { const im = pic(k); if (im.src) b.style.setProperty("--img", `url("${im.src}")`); else b.prepend(im); }
+        b.onclick = () => { E.unlock(); E.idlePing(); if (pickItem(c, k)) { changes++; touched.add(c); b.classList.remove("picked"); void b.offsetWidth; b.classList.add("picked"); } refresh(); };
+        grid.appendChild(b); });
+      for (let i = list.length; i < 6; i++) { const e = document.createElement("div"); e.className = "wcard empty tall"; grid.appendChild(e); }
+      refresh();
+    }
+    function refresh() {
+      grid.querySelectorAll(".wcard[data-k]").forEach(b => b.classList.toggle("on", isOn(cur, b.dataset.k)));
+      wr.querySelectorAll(".wtab2").forEach(b => { b.classList.toggle("has", touched.has(b.dataset.c)); b.dataset.ok = !touched.has(b.dataset.c) && b.dataset.c !== cur ? "1" : ""; b.classList.toggle("nudge", touched.has(cur) && !touched.has(b.dataset.c) && b.dataset.c !== cur); });
+      const ready = changes >= 2; doneB.disabled = !ready; doneB.dataset.ok = ready ? "1" : ""; doneB.classList.toggle("ready", ready);
+    }
+    wr.querySelectorAll(".wtab2").forEach(b => b.onclick = () => { E.unlock(); E.idlePing(); if (b.dataset.c === cur) return; E.sfx("pop"); showCat(b.dataset.c); });
+    doneB.onclick = () => { if (doneB.disabled) return; E.unlock(); done = true; };
+    showCat("dress");
+    E.hintTarget = () => doneB.classList.contains("ready") && touched.size >= 2 ? doneB : (touched.has(cur) ? wr.querySelector(".wtab2.nudge") || doneB : grid.querySelector(".wcard[data-k]")); E.idlePing();
+    await until(() => done); wr.remove(); taskEl.classList.remove("wide"); if (lumD) lumD.style.visibility = "";
     E.anim(doll, "twirl", 1400); E.burst(doll, 60); E.confetti(80);
     await E.say("doll", "Ta-da! I love my outfit! Thank you, Sarah! Can I come to your class too?");
     await E.challengeDone(1, "Fashion star!");

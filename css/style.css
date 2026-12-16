@@ -386,3 +386,5 @@ img{-webkit-user-drag:none;pointer-events:none}
 .hint-hand.on{opacity:1;animation:handtap 1s ease-in-out infinite}
 @keyframes handtap{0%,100%{transform:translate(-20%,10%)}50%{transform:translate(-20%,-8%) scale(.92)}}
 .wrapfade{transition:opacity .25s,transform .25s;opacity:0}
+.wcard.tall{aspect-ratio:.95}.wcard.tall::before{inset:6% 18% 5%}
+[data-slot].equip{animation:equip2 .45s cubic-bezier(.3,1.6,.5,1)}@keyframes equip2{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}70%{transform:translate(-50%,-50%) scale(1.1)}100%{transform:translate(-50%,-50%) scale(1)}}
