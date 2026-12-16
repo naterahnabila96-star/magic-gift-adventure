@@ -98,26 +98,64 @@
     await E.challengeDone(2, "Best friends!");
     await E.say(p.companion, p.companion === "rabbit" ? "Yay! My scarf! Thank you, Sabel darling! I'll hop along with you all the way!" : "Yay! My ribbon! Thank you, Baobei Sarah! I'll come with you on the whole adventure!");
 
-    /* --- mission 3: decorate the snowman any way she likes --- */
-    E.fly(buddy, 14, E.land() ? 66 : 70, 600); E.lumi.side("right");
+    /* --- mission 3: dress-up wardrobe (hats, scarves, noses) --- */
+    E.fly(buddy, 12, E.land() ? 56 : 58, 600); E.lumi.side("right");
     await E.say("lumi", "Now let's dress up the snowman! Tap anything you like to put it on him. Tap again to swap. There's no wrong way!");
     E.task("deco_hat", "Dress the snowman your way!");
-    snow.classList.remove("float");
-    const SLOTS = { head: [50, 4, 68], nose: [53, 29, 15], neck: [50, 60, 46] };
-    const POS = { deco_tophat: [50, 1, 56] };
-    const items = [["deco_hat", "head"], ["deco_tophat", "head"], ["deco_carrot", "nose"], ["deco_scarf_rainbow", "neck"]];
-    let dressed = new Set();
-    tray(items.map(([key, slot]) => ({ key, group: slot })), it => {
-      const on = snow.querySelector(`[data-slot="${it.group}"]`);
-      if (on && on.dataset.key === it.key) { wear(snow, it.group, null); dressed.delete(it.group); }
-      else { wear(snow, it.group, it.key, POS[it.key] || SLOTS[it.group]); dressed.add(it.group); E.burst(snow, 10); E.anim(snow, "bounce"); }
-      if (dressed.size >= 2 && !snow._happy && E.has("snowman_plain_happy")) { snow._happy = true; const keep = [...snow.querySelectorAll("[data-slot]")]; swapPic(snow, "snowman_plain_happy"); keep.forEach(k => snow.appendChild(k)); E.sfx("sparkle"); }
-    });
+    snow.classList.remove("float"); snow.classList.add("model");
+    const SW = E.land() ? 30 : 56;                                    // snowman width (keeps the picture's own shape)
+    Object.assign(snow.style, { left: "50%", top: E.land() ? "42%" : "47%", width: `calc(var(--u)*${SW})`, height: `calc(var(--u)*${SW * 392 / 288})`, zIndex: 10 });
+    const lumEl = document.querySelector(".screen.on #lumi"); if (lumEl) lumEl.style.visibility = "hidden";
+    /* each accessory: width (share of snowman width), anchor point on the accessory, target point on the snowman, tilt, layer */
+    const FIT = {"deco_hat": {"w": 0.82, "ax": 0.5, "ay": 0.93, "tx": 0.53, "ty": 0.18, "rot": -3, "z": 4, "cat": "hats", "ar": 0.8352}, "deco_hat_pink": {"w": 0.82, "ax": 0.5, "ay": 0.93, "tx": 0.53, "ty": 0.18, "rot": -3, "z": 4, "cat": "hats", "ar": 0.8352}, "deco_hat_purple": {"w": 0.82, "ax": 0.5, "ay": 0.93, "tx": 0.53, "ty": 0.18, "rot": -3, "z": 4, "cat": "hats", "ar": 0.8352}, "deco_hat_blue": {"w": 0.82, "ax": 0.5, "ay": 0.93, "tx": 0.53, "ty": 0.18, "rot": -3, "z": 4, "cat": "hats", "ar": 0.8352}, "deco_tophat": {"w": 0.62, "ax": 0.5, "ay": 0.93, "tx": 0.52, "ty": 0.14, "rot": -7, "z": 4, "cat": "hats", "ar": 0.874}, "deco_scarf_rainbow": {"w": 0.66, "ax": 0.47, "ay": 0.22, "tx": 0.5, "ty": 0.5, "rot": 0, "z": 2, "cat": "scarves", "ar": 1.0525}, "deco_scarf_pink": {"w": 0.66, "ax": 0.47, "ay": 0.22, "tx": 0.5, "ty": 0.5, "rot": 0, "z": 2, "cat": "scarves", "ar": 1.0525}, "deco_scarf_blue": {"w": 0.66, "ax": 0.47, "ay": 0.22, "tx": 0.5, "ty": 0.5, "rot": 0, "z": 2, "cat": "scarves", "ar": 1.0525}, "deco_scarf_purple": {"w": 0.66, "ax": 0.47, "ay": 0.22, "tx": 0.5, "ty": 0.5, "rot": 0, "z": 2, "cat": "scarves", "ar": 1.0525}, "deco_nose_carrot": {"w": 0.24, "ax": 0.05, "ay": 0.5, "tx": 0.56, "ty": 0.285, "rot": 6, "z": 3, "cat": "noses", "ar": 0.6947}, "deco_nose_coal": {"w": 0.09, "ax": 0.5, "ay": 0.5, "tx": 0.565, "ty": 0.29, "rot": 0, "z": 3, "cat": "noses", "ar": 1.0}, "deco_nose_berry": {"w": 0.09, "ax": 0.5, "ay": 0.5, "tx": 0.565, "ty": 0.29, "rot": 0, "z": 3, "cat": "noses", "ar": 1.0}};
+    const SNOW_AR = 392 / 288;
+    const worn = {};                                                   // category -> key
+    function put(cat, key) {
+      const old = snow.querySelector(`[data-cat="${cat}"]`); if (old) old.remove();
+      if (!key) { delete worn[cat]; return; }
+      const f = FIT[key], w = f.w * 100, h = f.w * f.ar / SNOW_AR * 100;
+      const d = document.createElement("div"); d.className = "worn equip"; d.dataset.cat = cat; d.dataset.key = key;
+      Object.assign(d.style, { left: (f.tx * 100 - f.ax * w) + "%", top: (f.ty * 100 - f.ay * h) + "%", width: w + "%", height: h + "%", zIndex: f.z,
+        transformOrigin: `${f.ax * 100}% ${f.ay * 100}%`, "--rot": f.rot + "deg" });
+      d.appendChild(pic(key)); snow.appendChild(d); worn[cat] = key;
+    }
+    const CATS = [["hats", "Hats", "deco_hat", ["deco_hat", "deco_hat_pink", "deco_hat_purple", "deco_hat_blue", "deco_tophat"]],
+                  ["scarves", "Scarves", "deco_scarf_rainbow", ["deco_scarf_rainbow", "deco_scarf_pink", "deco_scarf_blue", "deco_scarf_purple"]],
+                  ["noses", "Noses", "deco_nose_carrot", ["deco_nose_carrot", "deco_nose_coal", "deco_nose_berry"]]];
+    const wr = document.createElement("div"); wr.className = "wardrobe pop";
+    wr.innerHTML = `<div class="wtabs">${CATS.map(([c, n]) => `<button class="wtab" data-c="${c}"><span class="wic"></span>${n}</button>`).join("")}</div><div class="witems"></div>`;
+    E.layer.appendChild(wr);
+    wr.querySelectorAll(".wtab").forEach((b, i) => b.querySelector(".wic").appendChild(pic(CATS[i][2])));
+    const itemsEl = wr.querySelector(".witems"); let cur = null;
+    function showCat(c) {
+      cur = c; wr.querySelectorAll(".wtab").forEach(b => b.classList.toggle("on", b.dataset.c === c));
+      const [, , , list] = CATS.find(x => x[0] === c); itemsEl.innerHTML = "";
+      const none = document.createElement("button"); none.className = "witem none"; none.innerHTML = "<span>✕</span>"; none.setAttribute("aria-label", "take off");
+      none.onclick = () => { E.unlock(); E.idlePing(); if (!worn[c]) return; put(c, null); E.sfx("soft"); refresh(); };
+      itemsEl.appendChild(none);
+      list.forEach(k => { const b = document.createElement("button"); b.className = "witem"; b.dataset.k = k; b.dataset.ok = "1"; b.appendChild(pic(k));
+        b.onclick = () => { E.unlock(); E.idlePing();
+          if (worn[c] === k) { put(c, null); E.sfx("soft"); }
+          else { put(c, k); E.sfx("sparkle"); E.anim(snow, "bounce", 500); const el = snow.querySelector(`[data-cat="${c}"]`); E.burst(el, 12); }
+          refresh(); };
+        itemsEl.appendChild(b); });
+      refresh();
+    }
+    function refresh() {
+      itemsEl.querySelectorAll(".witem[data-k]").forEach(b => b.classList.toggle("on", worn[cur] === b.dataset.k));
+      itemsEl.querySelector(".none").classList.toggle("dim", !worn[cur]);
+      wr.querySelectorAll(".wtab").forEach(b => { b.classList.toggle("has", !!worn[b.dataset.c]); b.dataset.ok = !worn[b.dataset.c] && b.dataset.c !== cur ? "1" : ""; b.classList.toggle("nudge", !!worn[cur] && !worn[b.dataset.c]); });
+      const n = Object.keys(worn).length;
+      if (n >= 2 && !snow._happy && E.has("snowman_plain_happy")) { snow._happy = true; const keep = [...snow.querySelectorAll(".worn")]; swapPic(snow, "snowman_plain_happy"); keep.forEach(k => snow.appendChild(k)); }
+      if (n >= 2 && !btn) { btn = document.createElement("button"); btn.className = "done-pill pop stage-btn"; btn.textContent = "All done ✓"; btn.onclick = () => { E.unlock(); finished = true; }; E.layer.appendChild(btn); }
+    }
+    wr.querySelectorAll(".wtab").forEach(b => b.onclick = () => { E.unlock(); E.idlePing(); E.sfx("pop"); showCat(b.dataset.c); });
     let finished = false, btn = null;
-    const chk = setInterval(() => { if (dressed.size >= 3 && !btn) btn = E.button("He looks great! ✓", () => { finished = true; }); }, 300);
-    E.hintTarget = () => btn || document.querySelector(".tray .chip"); E.idlePing();
-    await until(() => finished); clearInterval(chk); btn.remove(); document.querySelector(".tray").remove();
-    if (E.has("snowman_plain_happy") && !snow._happy) { const keep = [...snow.querySelectorAll("[data-slot]")]; swapPic(snow, "snowman_plain_happy"); keep.forEach(k => snow.appendChild(k)); }
+    showCat("hats");
+    E.hintTarget = () => btn || (worn[cur] ? wr.querySelector(".wtab.nudge") : itemsEl.querySelector(".witem[data-k]")); E.idlePing();
+    await until(() => finished); btn.remove(); wr.remove();
+    if (lumEl) lumEl.style.visibility = "";
+    if (E.has("snowman_plain_happy") && !snow._happy) { const keep = [...snow.querySelectorAll(".worn")]; swapPic(snow, "snowman_plain_happy"); keep.forEach(k => snow.appendChild(k)); }
     snow.style.filter = ""; bg.style.filter = "saturate(1.1)"; E.anim(snow, "bounce"); E.burst(snow, 50); E.confetti(80);
     await E.challengeDone(3, "So stylish!");
     await E.say("snowman2", "I'm the most colourful snowman in the whole village! Thank you, little princess! Please take the Crystal of Colour.");
