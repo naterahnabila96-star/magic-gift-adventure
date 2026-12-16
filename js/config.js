@@ -28,7 +28,7 @@ window.CONFIG = {
       ],
       dreamLine: "You want to grow up to be just like Mummy: loving, caring and kind. Mummy is so proud of you!",
       mummyLine: "I love you forever, Sabel darling. Mummy is proud of everything about you.",
-      mummyLineAudio: "",   // e.g. "voice/mummy_sabel.m4a"
+      mummyLineAudio: { file: "voice/lumi_mummy_letter.mp3", cue: [43.52, 50.47] },   // e.g. "voice/mummy_sabel.m4a"
       lumiFinal: "Sabel darling, your laughter, playful spirit and caring heart make the world a happier place. Never stop being your wonderful little self.",
       codes: ["2512", "4826", "7315", "9624", "5831"]
     },
@@ -45,7 +45,7 @@ window.CONFIG = {
       teachWords: ["DOLL", "CAKE", "ELSA", "RUMI", "RAINBOW"],
       dreamLine: "You want to become a teacher. With your kind and patient heart, you will be a wonderful one!",
       mummyLine: "I love you forever, Baobei Sarah. Mummy is proud of everything about you.",
-      mummyLineAudio: "",   // e.g. "voice/mummy_sarah.m4a"
+      mummyLineAudio: { file: "voice/lumi_mummy_letter.mp3", cue: [50.97, 58.04] },   // e.g. "voice/mummy_sarah.m4a"
       lumiFinal: "Baobei Sarah, your gentle heart, kindness and understanding bring happiness to everyone around you. One day, you might become a wonderful teacher who helps little children learn, grow and believe in themselves. Never stop sharing your beautiful heart.",
       codes: ["3148", "6275", "8492", "1563", "7946"]
     }
@@ -69,7 +69,7 @@ window.CONFIG = {
     "With all my love,",
     "Mummy"
   ],
-  mummyAudio: "",        // e.g. "voice/mummy_letter.m4a" when Mummy records her own message
+  mummyAudio: { file: "voice/lumi_mummy_letter.mp3", cue: [0, 42.95] },        // e.g. "voice/mummy_letter.m4a" when Mummy records her own message
   daddyMessage: [],      // Daddy's real words go here, one line per item. Left empty = no Daddy page.
   daddyAudio: "",
   sisterhood: ["Two little princesses.", "Two beautiful hearts.", "One magical sisterhood."],
@@ -81,6 +81,21 @@ window.CONFIG = {
      The game finds the recording by matching the sentence it is about to show.
      Cues were matched automatically from the pauses; adjust a number if a line is cut off. */
   voiceFiles: {
+    "voice/lumi_mummy_letter.mp3": [
+      [0, 3.76, "Mummy wrote you a special letter. Let me read it to you!"],
+      [4.28, 6.41, "My precious little girls,"],
+      [6.76, 10.17, "Mummy will always love you, no matter what."],
+      [10.55, 13.03, "You are my greatest blessings."],
+      [13.31, 15.45, "You can always come home to Mummy."],
+      [15.87, 19.9, "Never stop being kind, loving and compassionate."],
+      [20.45, 23.93, "Always love, protect and support each other."],
+      [24.37, 27.92, "May you grow up loving God and knowing Jesus."],
+      [28.22, 34.99, "May you always be healthy, happy, confident and courageous enough to follow your dreams."],
+      [35.32, 40.28, "No matter how big you grow, you will forever be Mummy's little girls."],
+      [40.57, 42.95, "With all my love, Mummy."],
+      [43.52, 50.47, "Mummy says: I love you forever, Sabel darling. Mummy is proud of everything about you."],
+      [50.97, 58.04, "Mummy says: I love you forever, Baobei Sarah. Mummy is proud of everything about you."]
+    ],
     "voice/friends_sabel_fix.mp3": [
       [0, 6.6, "Hello, Princess Sabel! Will you be my friend? I lost my favourite scarf in the snow..."],
       [7.08, 14.03, "Yay! My scarf! Thank you, Sabel darling! I'll hop along with you all the way!"]
