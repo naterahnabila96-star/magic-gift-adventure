@@ -365,15 +365,21 @@
   }
 
   /* ----- Sarah: doll boutique, classroom, art ----- */
-  const DOLL_SLOTS = { hair: [75, 16, 22], hairL: [26, 16, 22], head: [50, 12, 46] };
-  const DOLL_POS = { acc_tiara: [50, 9, 36] };
-  /* bows go on both pigtails (covering the doll's own bows); headbands/tiara on top of the head */
+  /* doll accessories, measured on the doll picture (392 x 593): bows sit on the two pink hair ties, headbands/tiara on top of the head */
+  const DOLL_AR = 593 / 392;
+  const DOLL_FIT = {"dacc_bow_pink": {"pair": [[0.245, 0.112, -12], [0.761, 0.119, 12]], "w": 0.22, "ax": 0.5, "ay": 0.5, "z": 3, "ar": 0.8323}, "dacc_bow_purple": {"pair": [[0.245, 0.112, -12], [0.761, 0.119, 12]], "w": 0.22, "ax": 0.5, "ay": 0.5, "z": 3, "ar": 0.8424}, "dacc_bow_rainbow": {"pair": [[0.245, 0.112, -12], [0.761, 0.119, 12]], "w": 0.22, "ax": 0.5, "ay": 0.5, "z": 3, "ar": 0.8373}, "dacc_band_pink": {"w": 0.52, "ax": 0.5, "ay": 0.97, "tx": 0.5, "ty": 0.155, "rot": 0, "z": 4, "ar": 0.6246}, "dacc_band_purple": {"w": 0.52, "ax": 0.5, "ay": 0.97, "tx": 0.5, "ty": 0.155, "rot": 0, "z": 4, "ar": 0.6591}, "dacc_tiara": {"w": 0.46, "ax": 0.5, "ay": 0.97, "tx": 0.5, "ty": 0.13, "rot": 0, "z": 4, "ar": 0.6528}};
   function dollWear(d, slot, key) {
-    if (slot === "hair") { wear(d, "hair", key, DOLL_SLOTS.hair); wear(d, "hairL", key, DOLL_SLOTS.hairL); }
-    else wear(d, slot, key, key ? (DOLL_POS[key] || DOLL_SLOTS[slot]) : undefined);
+    d.querySelectorAll(`[data-slot="${slot}"]`).forEach(x => x.remove());
+    const f = key && DOLL_FIT[key]; if (!f) return;
+    const w = f.w * 100, h = f.w * f.ar / DOLL_AR * 100;
+    (f.pair || [[f.tx, f.ty, f.rot || 0]]).forEach(([tx, ty, rot]) => {
+      const el = document.createElement("div"); el.className = "worn sh equip"; el.dataset.slot = slot; el.dataset.key = key;
+      Object.assign(el.style, { left: (tx * 100 - f.ax * w) + "%", top: (ty * 100 - f.ay * h) + "%", width: w + "%", height: h + "%", zIndex: f.z, transformOrigin: `${f.ax * 100}% ${f.ay * 100}%` });
+      el.style.setProperty("--rot", rot + "deg"); el.appendChild(pic(key)); d.appendChild(el);
+    });
   }
   function dollEl(x, y, w, look) {
-    const d = E.obj(look.dress || "doll_base", { x, y, w, h: w * 589 / 419 }); d.classList.add("doll");
+    const d = E.obj(look.dress || "doll_base", { x, y, w, h: w * 593 / 392 }); d.classList.add("model"); d.classList.add("doll");
     Object.entries(look.acc || {}).forEach(([slot, key]) => { if (slot === "hair" || slot === "head") dollWear(d, slot, key); });
     return d;
   }
@@ -385,18 +391,18 @@
     const taskEl = document.getElementById("task"); taskEl.classList.add("wide");
     E.task("doll_base", "Dress the doll any way you like!");
     const look = { dress: "doll_base", acc: {} }; E.dollLook = look;
-    const DW = E.land() ? 26 : 46;
+    const DW = E.land() ? 26 : 50;
     const doll = dollEl(50, E.land() ? 42 : 36, DW, look); doll.style.zIndex = 10;
     const lumD = document.querySelector(".screen.on #lumi"); if (lumD) lumD.style.visibility = "hidden";
     let changes = 0;
     const CATS = [["dress", "Dresses", "doll_pink", ["doll_pink", "doll_purple", "doll_rainbow", "doll_casual", "doll_pyjamas", "doll_base"]],
-                  ["hair", "Bows", "acc_bow_pink", ["acc_bow_pink", "acc_bow_purple", "acc_bow_rainbow"]],
-                  ["head", "Tiaras", "acc_tiara", ["acc_band_pink", "acc_band_purple", "acc_tiara"]]];
+                  ["hair", "Bows", "dacc_bow_pink", ["dacc_bow_pink", "dacc_bow_purple", "dacc_bow_rainbow"]],
+                  ["head", "Tiaras", "dacc_tiara", ["dacc_band_pink", "dacc_band_purple", "dacc_tiara"]]];
     const isOn = (c, k) => c === "dress" ? look.dress === k : look.acc[c] === k;
     function pickItem(c, k) {
       if (c === "dress") { if (look.dress === k) return false; look.dress = k; const keep = [...doll.querySelectorAll("[data-slot]")]; swapPic(doll, k); keep.forEach(x => doll.appendChild(x)); E.anim(doll, "twirl", 700); E.burst(doll, 14); }
       else if (look.acc[c] === k) { delete look.acc[c]; dollWear(doll, c, null); E.sfx("soft"); return true; }
-      else { look.acc[c] = k; dollWear(doll, c, k); doll.querySelectorAll(`[data-slot^="${c}"]`).forEach(x => x.classList.add("equip")); E.burst(doll, 10); }
+      else { look.acc[c] = k; dollWear(doll, c, k); E.burst(doll, 10); }
       E.sfx("sparkle"); return true;
     }
     const wr = document.createElement("div"); wr.className = "wardrobe2 rise";
