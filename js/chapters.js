@@ -436,7 +436,7 @@
     cv.addEventListener("pointerup", e => { E.unlock(); E.idlePing(); const r = cv.getBoundingClientRect(); const x = Math.floor((e.clientX - r.left) / r.width * S), y = Math.floor((e.clientY - r.top) / r.height * S); if (fill(x, y)) { painted++; E.sfx("sparkle"); E.sparkleAt((e.clientX / innerWidth) * 100, (e.clientY / innerHeight) * 100, 6); } });
     cv.dataset.ok = "1"; cv.classList.add("tap");
     let done = false, btn = null;
-    const chk = setInterval(() => { if (painted >= 3 && !btn) btn = E.button("Finished! ✓", () => { done = true; }, { bottom: E.land() ? "18%" : "24%" }); }, 300);
+    const chk = setInterval(() => { if (painted >= 6 && !btn) btn = E.button("I'm all done! ✓", () => { done = true; }, { bottom: E.land() ? "18%" : "24%" }); }, 300);
     E.hintTarget = () => btn || cv; E.idlePing();
     await until(() => done); clearInterval(chk); btn.remove(); pal.remove(); E.burst(wrap, 40);
     wrap.classList.add("small");
