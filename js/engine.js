@@ -69,6 +69,7 @@
       applyMute();
     }
     if (ctx.state === "suspended") ctx.resume();
+    if (!E._ttsPrimed && window.speechSynthesis) { E._ttsPrimed = true; try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch (e) { } }
   };
   function getBuf(file) {
     if (buffers[file]) return Promise.resolve(buffers[file]);
@@ -92,6 +93,27 @@
       E.lumi && E.lumi.talk(du * 1000);
     }));
   };
+  /* Free fallback voice: the phone's own text-to-speech reads Lumi's lines that have no recording */
+  let ttsVoice = null;
+  function pickVoice() {
+    try {
+      const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang));
+      const pref = ["Samantha", "Karen", "Moira", "Tessa", "Serena", "Kathy", "Victoria", "Google UK English Female", "Google US English"];
+      ttsVoice = pref.map(n => vs.find(v => v.name.indexOf(n) === 0)).find(Boolean) || vs.find(v => /female/i.test(v.name)) || vs[0] || null;
+    } catch (e) { }
+  }
+  try { speechSynthesis.onvoiceschanged = pickVoice; pickVoice(); } catch (e) { }
+  E.speak = function (text) {
+    if (E.muted || !C.deviceVoice || !window.speechSynthesis) return;
+    try {
+      speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text.replace(/[♥✓]/g, ""));
+      if (!ttsVoice) pickVoice(); if (ttsVoice) u.voice = ttsVoice;
+      u.lang = (ttsVoice && ttsVoice.lang) || "en-GB"; u.pitch = 1.45; u.rate = 0.92; u.volume = 1;
+      u.onstart = () => E.lumi && E.lumi.talk(Math.min(9000, text.length * 70));
+      speechSynthesis.speak(u);
+    } catch (e) { }
+  };
+  E.stopSpeak = () => { try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { } };
   E.V = n => C.common[n - 1] ? { file: C.commonFile, cue: C.common[n - 1] } : null;              // common line n (1-18)
   E.PV = key => { if (!C.playOldPersonalAudio) return null; const cu = (C.personalCues[E.child] || {})[key]; return cu ? { file: C.players[E.child].voiceFile, cue: cu } : null; };
   E.playV = v => v ? E.play(v.file, v.cue) : Promise.resolve();
@@ -131,7 +153,7 @@
     musicTimer = setTimeout(musicLoop, (MEL.reduce((a, b) => a + b[1], 0) * beat + 2.5) * 1000);
   }
   E.setMusic = on => { E.music = on; try { localStorage.setItem("lcm_music", on ? "1" : "0"); } catch (e) { } applyMute(); clearTimeout(musicTimer); if (on && ctx) musicLoop(); refreshHud(); };
-  E.setMuted = m => { E.muted = m; try { localStorage.setItem("lcm_muted", m ? "1" : "0"); } catch (e) { } if (m) E.stopVoice(); applyMute(); refreshHud(); };
+  E.setMuted = m => { E.muted = m; if (m) E.stopSpeak(); try { localStorage.setItem("lcm_muted", m ? "1" : "0"); } catch (e) { } if (m) E.stopVoice(); applyMute(); refreshHud(); };
 
   /* ---------------- HUD ---------------- */
   const ICON = {
@@ -283,16 +305,16 @@
       else { face.style.display = ""; face.appendChild(E.pic(sp.face)); }
       d.querySelector(".who").textContent = sp.name;
       const tx = d.querySelector(".txt"); tx.textContent = "";
-      const rep = d.querySelector(".rep"); rep.style.display = voice ? "" : "none";
-      rep.onclick = ev => { ev.stopPropagation(); E.playV(voice); };
+      const rep = d.querySelector(".rep"); rep.style.display = voice || (who === "lumi" && C.deviceVoice) ? "" : "none";
+      rep.onclick = ev => { ev.stopPropagation(); if (voice) E.playV(voice); else E.speak(text); };
       d.classList.add("on");
-      if (voice) E.playV(voice); else if (who === "lumi") E.lumi && E.lumi.talk(Math.min(4000, text.length * 45));
+      E.stopSpeak(); if (voice) E.playV(voice); else if (who === "lumi" && C.deviceVoice && !E.muted) E.speak(text); else if (who === "lumi") E.lumi && E.lumi.talk(Math.min(4000, text.length * 45));
       let i = 0, done = false;
       const tick = setInterval(() => { i++; tx.textContent = text.slice(0, i); if (i >= text.length) { clearInterval(tick); done = true; } }, 30);
       const next = ev => {
         ev.stopPropagation(); E.unlock();
         if (!done) { clearInterval(tick); tx.textContent = text; done = true; return; }
-        d.removeEventListener("pointerup", next); d.classList.remove("on"); E.lumi && E.lumi.stopTalk(); res();
+        d.removeEventListener("pointerup", next); d.classList.remove("on"); E.stopSpeak(); E.lumi && E.lumi.stopTalk(); res();
       };
       setTimeout(() => d.addEventListener("pointerup", next), 250);
     });
@@ -301,7 +323,7 @@
     const t = $("#task"); if (!iconKey) { t.classList.remove("on"); return; }
     t.querySelector(".ic").innerHTML = ""; t.querySelector(".ic").appendChild(E.pic(iconKey));
     t.querySelector(".tx").textContent = text.replace(/\{name\}/g, E.P().name);
-    const s = t.querySelector(".say"); s.style.display = voice ? "" : "none"; s.onclick = () => E.playV(voice);
+    const s = t.querySelector(".say"); const tx = t.querySelector(".tx").textContent; s.style.display = voice || C.deviceVoice ? "" : "none"; s.onclick = () => { E.unlock(); voice ? E.playV(voice) : E.speak(tx); };
     t.classList.add("on"); E.currentHint = voice;
   };
   E.P = () => C.players[E.child];
