@@ -309,15 +309,16 @@
           E.task("lumi_face", "Press the numbers, then hang up!"); end.dataset.ok = "1"; end.classList.add("hint");
         } else {
           await E.say("lumi", "Hello again, my little princess! I have a secret mission for you: help me wrap a magical present! Hang up and let's go!");
-          E.task("lumi_face", "Hang up the phone!"); end.dataset.ok = "1"; end.classList.add("hint");
+          if (state === "talking") E.task("lumi_face", "Hang up the phone!"); end.dataset.ok = "1"; end.classList.add("hint");
         }
       } else if (state === "idle" && dial.length) {             // call Lumi back
         st.textContent = "calling Lumi..."; state = "dialing"; E.sfx("ring"); await wait(1200); state = "ringing"; ans.onclick();
       }
     };
     end.onclick = async () => {
-      E.unlock(); E.idlePing(); end.classList.remove("hint"); end.dataset.ok = "";
-      if (state !== "talking") return;
+      E.unlock(); E.idlePing();
+      if (state !== "talking" || document.getElementById("dlg").classList.contains("on")) return;   // let Lumi finish talking first
+      end.classList.remove("hint"); end.dataset.ok = "";
       state = "idle"; st.textContent = calls < 2 ? "Bye-bye!" : "Call ended"; if (calls < 2) E.playV(E.VT("Bye-bye! Talk to you soon!")); face("lumi_idle"); E.sfx("soft"); disp.textContent = ""; dial = "";
       if (calls === 1) { await wait(1500); st.textContent = "is calling you..."; state = "ringing"; ring(); ans.classList.add("hint"); ans.dataset.ok = "1"; }
     };

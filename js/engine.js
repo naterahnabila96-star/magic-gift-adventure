@@ -304,7 +304,10 @@
     rabbit: { name: "Bunny", face: "animal_rabbit" }, elephant: { name: "Ellie", face: "elephant_happy" }, fox: { name: "Little Fox", face: "animal_fox" },
     pupils: { name: "The pupils", face: "toy_bear" }, doll: { name: "Dolly", face: "doll_base" }, fawn: { name: "Little Fawn", face: "pip_sad" }
   };
-  E.say = function (who, text, voice) {
+  /* dialogs never overlap: a new line waits until the one on screen is closed */
+  let sayQ = Promise.resolve();
+  E.say = function (who, text, voice) { const run = () => sayNow(who, text, voice); const p = sayQ.then(run, run); sayQ = p.catch(() => { }); return p; };
+  function sayNow(who, text, voice) {
     return new Promise(res => {
       const d = $("#dlg"), sp = SPEAKERS[who] || { name: who };
       text = text.replace(/\{name\}/g, E.P().name).replace(/\{nick\}/g, E.P().nickname);
@@ -330,7 +333,8 @@
       };
       setTimeout(() => d.addEventListener("pointerup", next), 250);
     });
-  };
+  }
+
   E.task = function (iconKey, text, voice) {
     const t = $("#task"); if (!iconKey) { t.classList.remove("on"); return; }
     t.querySelector(".ic").innerHTML = ""; t.querySelector(".ic").appendChild(E.pic(iconKey));
