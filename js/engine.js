@@ -427,10 +427,12 @@
       step1.style.display = ""; step2.style.display = "none"; addLumiPic(ov.querySelector(".card"), "lumi_gift"); ov.classList.add("on");
       const gb = ov.querySelector(".giftbox"); gb.innerHTML = ""; gb.appendChild(E.pic("gift_box")); gb.className = "giftbox shake";
       ov.querySelector(".s1 h2").textContent = idx === 4 ? "The GRAND present!" : "A real present!";
+      const p1 = ov.querySelector(".s1 p"); if (!p1._orig) p1._orig = p1.innerHTML;
+      p1.innerHTML = idx === 4 ? "This is the <b>grand</b> present! Your last magic card is stuck on the <b>outside</b> of the wrapping. Find it, then tap the present when you're ready!" : p1._orig;   // final present is already wrapped: its card is taped outside
       E.playV(idx === 4 ? (E.VT("This is the grand present! Open it and find your very last clue card!") || E.V(10)) : (E.VT("Surprise! Aunty Nabila has a real Christmas present for you! Go and find it!") || E.V(10)));
       const openIt = async () => {
         E.unlock(); ov.querySelector(".s1 .big-btn").onclick = null; gb.onclick = null;
-        gb.className = "giftbox open"; E.sfx("magic"); E.burst(gb, 40); E.playV(E.VT("Open your present and look for the magic clue card inside!") || E.V(11)); await wait(900);
+        gb.className = "giftbox open"; E.sfx("magic"); E.burst(gb, 40); if (idx !== 4) E.playV(E.VT("Open your present and look for the magic clue card inside!") || E.V(11)); await wait(900);
         step1.style.display = "none"; step2.style.display = ""; keypad(idx, res, ov);
       };
       ov.querySelector(".s1 .big-btn").onclick = openIt; gb.onclick = openIt;
