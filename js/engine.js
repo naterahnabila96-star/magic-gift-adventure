@@ -317,13 +317,16 @@
       const rep = d.querySelector(".rep"); rep.style.display = voice || (who === "lumi" && C.deviceVoice) ? "" : "none";
       rep.onclick = ev => { ev.stopPropagation(); if (voice) E.playV(voice); else E.speak(text); };
       d.classList.add("on");
+      // keep Lumi visible: she stands on top of the speech bubble while it is open
+      const lum = document.querySelector(".screen.on #lumi");
+      if (lum) { lum._b = lum._b || lum.style.bottom; requestAnimationFrame(() => { lum.style.bottom = (innerHeight - d.getBoundingClientRect().top - 6) + "px"; }); }
       E.stopSpeak(); if (voice) E.playV(voice); else if (who === "lumi" && C.deviceVoice && !E.muted) E.speak(text); else if (who === "lumi") E.lumi && E.lumi.talk(Math.min(4000, text.length * 45));
       let i = 0, done = false;
       const tick = setInterval(() => { i++; tx.textContent = text.slice(0, i); if (i >= text.length) { clearInterval(tick); done = true; } }, 30);
       const next = ev => {
         ev.stopPropagation(); E.unlock();
         if (!done) { clearInterval(tick); tx.textContent = text; done = true; return; }
-        d.removeEventListener("pointerup", next); d.classList.remove("on"); E.stopSpeak(); E.lumi && E.lumi.stopTalk(); res();
+        d.removeEventListener("pointerup", next); d.classList.remove("on"); if (lum && lum._b !== undefined) { lum.style.bottom = lum._b; lum._b = undefined; } E.stopSpeak(); E.lumi && E.lumi.stopTalk(); res();
       };
       setTimeout(() => d.addEventListener("pointerup", next), 250);
     });
