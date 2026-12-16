@@ -96,7 +96,8 @@
         b.classList.add("shake"); E.sfx("boing"); await wait(650); b.classList.remove("shake");
         E.sparkleAt(x, y - 6, 10);
         if (i === hideAt) {
-          found = E.obj(lost, { x, y: y - BW * .45, w: isRab ? 20 : 16, cls: "pop glow tap" }); found.style.zIndex = 30; found.dataset.ok = "1"; E.yay(found);
+          found = E.obj(lost, { x, y: y - 2, w: isRab ? 20 : 16, cls: "glow tap" }); found.style.zIndex = (parseInt(b.style.zIndex) || 8) - 1; found.dataset.ok = "1";
+          await wait(30); await E.fly(found, x, y - 10, 650); found.style.zIndex = 30; E.yay(found); E.anim(found, "bounce");   // pops up from behind this bush
           bushes.forEach(o => { if (o !== b) o.classList.add("done"); }); b.classList.add("done");
           busy = false;
           await E.say("lumi", "You found it! Now give it back to your friend. Drag it, or just tap it!");
