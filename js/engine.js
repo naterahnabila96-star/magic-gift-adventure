@@ -373,7 +373,7 @@
 
   E.button = function (text, fn, where = {}) {
     const b = document.createElement("button"); b.className = "big-btn gold stage-btn pop"; b.textContent = text;
-    Object.assign(b.style, { left: "50%", bottom: where.bottom || "16%", transform: "translateX(-50%)" });
+    Object.assign(b.style, { left: "50%", bottom: where.bottom || "28%", transform: "translateX(-50%)" });
     b.onclick = () => { E.unlock(); fn(b); }; E.layer.appendChild(b); return b;
   };
   /* ---------------- particles: snow, sparkles, confetti, fireworks ---------------- */

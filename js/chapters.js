@@ -21,7 +21,7 @@
     const old = host.querySelector(`[data-slot="${slot}"]`); if (old) old.remove();
     if (!key) return;
     const d = document.createElement("div"); d.className = "pop"; d.dataset.slot = slot; d.dataset.key = key;
-    Object.assign(d.style, { position: "absolute", left: x + "%", top: y + "%", width: w + "%", height: w + "%", transform: "translate(-50%,-50%)", pointerEvents: "none", zIndex: 2 });
+    Object.assign(d.style, { position: "absolute", left: x + "%", top: y + "%", width: w + "%", aspectRatio: "1", transform: "translate(-50%,-50%)", pointerEvents: "none", zIndex: 2 });
     d.appendChild(pic(key)); host.appendChild(d);
   }
   /* a row of tappable choice chips along the bottom */
@@ -74,7 +74,7 @@
     inv().innerHTML = "";
 
     /* --- mission 2: find the companion's lost accessory --- */
-    const lost = p.companion === "rabbit" ? "deco_scarf" : "acc_bow_pink";
+    const lost = p.companion === "rabbit" ? "deco_scarf_rainbow" : "acc_bow_pink";
     await E.say("lumi", `The colours are back! Now let's find ${p.companionName}'s ${p.companion === "rabbit" ? "scarf" : "ribbon"}. Tap the snowy bushes to look behind them!`);
     E.task(lost, p.companion === "rabbit" ? "Find Bunny's scarf!" : "Find Ellie's ribbon!");
     const hideAt = Math.floor(Math.random() * 3); let found = null;
@@ -103,8 +103,8 @@
     await E.say("lumi", "Now let's dress up the snowman! Tap anything you like to put it on him. Tap again to swap. There's no wrong way!");
     E.task("deco_hat", "Dress the snowman your way!");
     snow.classList.remove("float");
-    const SLOTS = { head: [50, 3, 48], ears: [50, 16, 84], nose: [57, 31, 18], neck: [50, 47, 60], body: [50, 73, 22] };
-    const items = [["deco_hat", "head"], ["deco_tophat", "head"], ["deco_earmuffs", "ears"], ["deco_carrot", "nose"], ["deco_scarf", "neck"], ["deco_scarf_rainbow", "neck"], ["deco_buttons", "body"]];
+    const SLOTS = { head: [50, 6, 44], ears: [50, 11, 72], nose: [53, 32, 16], neck: [50, 53, 42], body: [50, 74, 12] };
+    const items = [["deco_hat", "head"], ["deco_tophat", "head"], ["deco_carrot", "nose"], ["deco_scarf_rainbow", "neck"], ["deco_buttons", "body"]];
     let dressed = new Set();
     tray(items.map(([key, slot]) => ({ key, group: slot })), it => {
       const on = snow.querySelector(`[data-slot="${it.group}"]`);
