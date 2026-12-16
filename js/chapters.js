@@ -467,7 +467,8 @@
     const keys = [null, "elephant_happy", "toy_bear", "toy_rabbu"]; const n = keys.length;
     return keys.map((k, i) => {
       const x = E.land() ? 50 + (i - (n - 1) / 2) * 13 : 50 + (i - (n - 1) / 2) * 22, y = E.land() ? 84 : 75;
-      const el = k ? E.obj(k, { x, y, w: 17 }) : dollEl(x, y - 3, 13, look);
+      const el = k ? E.obj(k, { x, y, w: 17 }) : dollEl(x, y, 15, look);
+      if (!k) el.style.top = `calc(${y}% - var(--u)*${(15 * 593 / 392 - 17) / 2 + 0.6})`;   // stand on the same floor line as the other pupils
       el.style.zIndex = 15; el.classList.add("pupil"); return el;
     });
   }
