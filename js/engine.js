@@ -298,7 +298,7 @@
 
   /* ---------------- dialog with typewriter, tap to continue, voice replay ---------------- */
   const SPEAKERS = {
-    lumi: { name: "Lumi", face: null }, snowman: { name: "Snowman", face: "snowman_sad" }, snowman2: { name: "Snowman", face: "snowman_happy" },
+    lumi: { name: "Lumi", face: null }, snowman: { name: "Snowman", face: "snowman_sad" }, snowman2: { name: "Snowman", face: "snowman_plain_happy" },
     pip: { name: "Pip", face: "pip_sad" }, pip2: { name: "Pip", face: "pip_happy" }, aunty: { name: "Aunty Nabila", face: "gift_box" },
     toys: { name: "The Toys", face: "toy_bear" }, princess: { name: "Princess Starlight", face: "princess_rainbow" },
     rabbit: { name: "Bunny", face: "animal_rabbit" }, elephant: { name: "Ellie", face: "elephant_happy" }, fox: { name: "Little Fox", face: "animal_fox" },

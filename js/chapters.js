@@ -43,7 +43,7 @@
   async function ch1() {
     const p = E.P(), L = E.lumi, bg = E.bgEl;
     bg.style.filter = "grayscale(1) brightness(.85)";
-    const snow = E.obj("snowman_sad", { x: 56, y: 44, w: 44, h: 58, cls: "float" }); snow.style.filter = "grayscale(1)";
+    const snow = E.obj("snowman_sad", { x: 56, y: 44, w: 42, h: 61, cls: "float" }); snow.style.filter = "grayscale(1)";
     const buddy = E.obj(compSad(), { x: 24, y: 58, w: 22 }); buddy.style.zIndex = 6;
     await L.walkIn("left");
     await E.say("lumi", "Oh no! The snowman has lost his magical colours! Let's help him!", E.VT("Oh no! The snowman has lost his magical colours! Let's help him!") || E.V(1));
@@ -102,14 +102,14 @@
     E.fly(buddy, 13, E.land() ? 56 : 45, 600); E.lumi.side("right");
     await E.say("lumi", "Now let's dress up the snowman! Tap anything you like to put it on him. Tap again to swap. There's no wrong way!");
     const taskEl = document.getElementById("task"); taskEl.classList.add("wide");
-    E.task("deco_hat", "Dress the snowman your way!");
+    E.task("dress_hat_red", "Dress the snowman your way!");
     snow.classList.remove("float"); snow.classList.add("model");
-    const SW = E.land() ? 28 : 50, SNOW_AR = 392 / 288;               // keeps the picture's own shape so fitting is exact
+    const SW = E.land() ? 28 : 50, SNOW_AR = 640 / 441;               // keeps the picture's own shape so fitting is exact
     Object.assign(snow.style, { left: E.land() ? "30%" : "52%", top: E.land() ? "50%" : "38%", width: `calc(var(--u)*${SW})`, height: `calc(var(--u)*${SW * SNOW_AR})`, zIndex: 10 });
     const lumEl = document.querySelector(".screen.on #lumi"); if (lumEl) lumEl.style.visibility = "hidden";
     /* fitting table, measured on the snowman picture: width (share of snowman width), anchor point on the accessory,
        target point on the snowman, tilt, layer, contact shadow */
-    const FIT = {"deco_hat": {"w": 0.82, "ax": 0.5, "ay": 0.93, "tx": 0.53, "ty": 0.18, "rot": -3, "z": 4, "sh": 1, "ar": 0.8352}, "deco_hat_pink": {"w": 0.82, "ax": 0.5, "ay": 0.93, "tx": 0.53, "ty": 0.18, "rot": -3, "z": 4, "sh": 1, "ar": 0.8352}, "deco_hat_purple": {"w": 0.82, "ax": 0.5, "ay": 0.93, "tx": 0.53, "ty": 0.18, "rot": -3, "z": 4, "sh": 1, "ar": 0.8352}, "deco_hat_blue": {"w": 0.82, "ax": 0.5, "ay": 0.93, "tx": 0.53, "ty": 0.18, "rot": -3, "z": 4, "sh": 1, "ar": 0.8352}, "deco_tophat": {"w": 0.62, "ax": 0.5, "ay": 0.93, "tx": 0.52, "ty": 0.14, "rot": -7, "z": 4, "sh": 1, "ar": 0.874}, "deco_scarf_rainbow_worn": {"w": 0.8, "ax": 0.47, "ay": 0.3, "tx": 0.5, "ty": 0.47, "rot": 0, "z": 2, "sh": 1, "ar": 1.0525}, "deco_scarf_pink_worn": {"w": 0.8, "ax": 0.47, "ay": 0.3, "tx": 0.5, "ty": 0.47, "rot": 0, "z": 2, "sh": 1, "ar": 1.0525}, "deco_scarf_blue_worn": {"w": 0.8, "ax": 0.47, "ay": 0.3, "tx": 0.5, "ty": 0.47, "rot": 0, "z": 2, "sh": 1, "ar": 1.0525}, "deco_scarf_purple_worn": {"w": 0.8, "ax": 0.47, "ay": 0.3, "tx": 0.5, "ty": 0.47, "rot": 0, "z": 2, "sh": 1, "ar": 1.0525}, "deco_nose_carrot": {"w": 0.24, "ax": 0.05, "ay": 0.5, "tx": 0.56, "ty": 0.285, "rot": 6, "z": 3, "sh": 1, "ar": 0.6947}, "deco_nose_coal": {"w": 0.09, "ax": 0.5, "ay": 0.5, "tx": 0.565, "ty": 0.29, "rot": 0, "z": 3, "sh": 1, "ar": 1.0}, "deco_nose_berry": {"w": 0.09, "ax": 0.5, "ay": 0.5, "tx": 0.565, "ty": 0.29, "rot": 0, "z": 3, "sh": 1, "ar": 1.0}};
+    const FIT = {"dress_hat_red": {"w": 0.86, "ax": 0.5, "ay": 1.0, "tx": 0.5, "ty": 0.245, "rot": 0, "z": 4, "ar": 1.0028, "sh": 1}, "dress_hat_pink": {"w": 0.86, "ax": 0.5, "ay": 1.0, "tx": 0.5, "ty": 0.245, "rot": 0, "z": 4, "ar": 0.765, "sh": 1}, "dress_hat_purple": {"w": 0.86, "ax": 0.5, "ay": 1.0, "tx": 0.5, "ty": 0.245, "rot": 0, "z": 4, "ar": 0.772, "sh": 1}, "dress_hat_blue": {"w": 0.86, "ax": 0.5, "ay": 1.0, "tx": 0.5, "ty": 0.245, "rot": 0, "z": 4, "ar": 0.961, "sh": 1}, "dress_hat_beret": {"w": 0.86, "ax": 0.5, "ay": 1.0, "tx": 0.5, "ty": 0.22, "rot": -4, "z": 4, "ar": 0.7305, "sh": 1}, "dress_hat_top": {"w": 0.78, "ax": 0.5, "ay": 1.0, "tx": 0.5, "ty": 0.22, "rot": -3, "z": 4, "ar": 0.7968, "sh": 1}, "dress_scarf_rainbow": {"w": 0.8, "ax": 0.5, "ay": 0.17, "tx": 0.5, "ty": 0.52, "rot": 0, "z": 2, "ar": 0.9167, "sh": 1}, "dress_scarf_pink": {"w": 0.8, "ax": 0.5, "ay": 0.17, "tx": 0.5, "ty": 0.52, "rot": 0, "z": 2, "ar": 0.9071, "sh": 1}, "dress_scarf_blue": {"w": 0.8, "ax": 0.5, "ay": 0.17, "tx": 0.5, "ty": 0.52, "rot": 0, "z": 2, "ar": 0.9595, "sh": 1}, "dress_scarf_purple": {"w": 0.8, "ax": 0.5, "ay": 0.17, "tx": 0.5, "ty": 0.52, "rot": 0, "z": 2, "ar": 0.9476, "sh": 1}, "dress_nose_carrot": {"w": 0.19, "ax": 0.08, "ay": 0.55, "tx": 0.495, "ty": 0.283, "rot": 0, "z": 3, "ar": 0.6214, "sh": 1}, "dress_nose_coal": {"w": 0.095, "ax": 0.5, "ay": 0.5, "tx": 0.5, "ty": 0.285, "rot": 0, "z": 3, "ar": 1.0122, "sh": 1}, "dress_nose_berry": {"w": 0.095, "ax": 0.5, "ay": 0.5, "tx": 0.5, "ty": 0.285, "rot": 0, "z": 3, "ar": 1.0279, "sh": 1}};
     const worn = {};
     function put(cat, key) {
       const old = snow.querySelector(`[data-cat="${cat}"]`); if (old) old.remove();
@@ -121,9 +121,9 @@
       d.appendChild(pic(key)); snow.appendChild(d); worn[cat] = key;
     }
     function smile() { if (!snow._happy && E.has("snowman_plain_happy")) { snow._happy = true; const keep = [...snow.querySelectorAll(".worn")]; swapPic(snow, "snowman_plain_happy"); keep.forEach(k => snow.appendChild(k)); } }
-    const CATS = [["hats", "Hats", "deco_hat", ["deco_hat", "deco_hat_pink", "deco_hat_purple", "deco_hat_blue", "deco_tophat"]],
-                  ["scarves", "Scarves", "deco_scarf_pink_worn", ["deco_scarf_rainbow_worn", "deco_scarf_pink_worn", "deco_scarf_blue_worn", "deco_scarf_purple_worn"]],
-                  ["noses", "Noses", "deco_nose_carrot", ["deco_nose_carrot", "deco_nose_coal", "deco_nose_berry"]]];
+    const CATS = [["hats", "Hats", "dress_hat_red", ["dress_hat_red", "dress_hat_pink", "dress_hat_purple", "dress_hat_blue", "dress_hat_beret", "dress_hat_top"]],
+                  ["scarves", "Scarves", "dress_scarf_pink", ["dress_scarf_rainbow", "dress_scarf_pink", "dress_scarf_blue", "dress_scarf_purple"]],
+                  ["noses", "Noses", "dress_nose_carrot", ["dress_nose_carrot", "dress_nose_coal", "dress_nose_berry"]]];
     const wr = document.createElement("div"); wr.className = "wardrobe2 rise";
     wr.innerHTML = `<div class="wtabs2">${CATS.map(([c, n]) => `<button class="wtab2" data-c="${c}"><span class="wic"></span><span>${n}</span></button>`).join("")}</div>
       <div class="wgrid"></div><div class="whint">Tap to wear · tap again to take off</div><button class="wdone" disabled>All Done ✓</button>`;
