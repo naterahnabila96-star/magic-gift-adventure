@@ -134,7 +134,7 @@
 
     /* --- mission 1: explore and collect --- */
     E.task("basket", "Find all the yummy food!");
-    const spots = shuffle([P(10, 30, 14, 26), P(30, 26, 44, 22), P(52, 32, 84, 30), P(88, 28, 16, 50), P(22, 58, 82, 52), P(78, 60, 50, 62)]);
+    const spots = shuffle([P(10, 30, 14, 40), P(30, 26, 46, 35), P(52, 32, 84, 42), P(88, 28, 16, 58), P(22, 58, 82, 60), P(78, 60, 50, 70)]);
     let got = 0; const fels = p.picnic.map((f, i) => {
       const s = spots[i % spots.length], el = E.obj("food_" + f, { x: s.x, y: s.y, w: 17, cls: "float tap" }); el.style.zIndex = 20; el.style.opacity = ".9"; el.dataset.ok = "1"; el.style.animationDelay = i * .3 + "s";
       E.tap(el, async () => { if (el._got) return; el._got = true; E.yay(el); await E.fly(el, 50, 94, 600, .3); el.remove(); E.invAdd("food_" + f); got++; });
@@ -350,8 +350,10 @@
     /* mission 3: art with Teacher Sarah */
     board.querySelector(".word").innerHTML = ""; board.querySelector(".peek").innerHTML = ""; board.querySelector(".ttl").textContent = "Art time!";
     await E.say("lumi", "Art time! Teacher Sarah, colour the Christmas picture for your class. Pick a colour, then tap a space to fill it!");
-    E.task("present_white", "Colour the picture!");
+    E.task(E.has("colouring_page") ? "colouring_page" : "present_white", "Colour the picture!");
+    board.style.display = "none"; const lumEl = document.querySelector(".screen.on #lumi"); if (lumEl) lumEl.style.visibility = "hidden";
     const art = await colouring(board);
+    if (lumEl) lumEl.style.visibility = "";
     await E.say("lumi", "Beautiful! Now give each of your students a magic star for working so hard. Tap each one!");
     E.task("stk_star", "Give every student a star!");
     let starred = 0;
@@ -365,7 +367,7 @@
   function pupilRow(look) {
     const keys = [null, "elephant_happy", "toy_bear", "toy_rabbu"]; const n = keys.length;
     return keys.map((k, i) => {
-      const x = 50 + (i - (n - 1) / 2) * (E.land() ? 13 : 23), y = E.land() ? 84 : 86;
+      const x = E.land() ? 50 + (i - (n - 1) / 2) * 13 : 38 + (i - (n - 1) / 2) * 20, y = E.land() ? 84 : 86;
       const el = k ? E.obj(k, { x, y, w: 17 }) : dollEl(x, y - 3, 13, look);
       el.style.zIndex = 15; el.classList.add("pupil"); return el;
     });
@@ -416,20 +418,25 @@
     g.fillStyle = "#fff"; g.fillRect(0, 0, S, S);
     if (ready) g.drawImage(img, 0, 0, S, S);
     else { g.strokeStyle = "#333"; g.lineWidth = 6; g.beginPath(); g.moveTo(300, 60); g.lineTo(480, 470); g.lineTo(120, 470); g.closePath(); g.stroke(); g.strokeRect(260, 470, 80, 70); g.beginPath(); g.arc(300, 50, 30, 0, 7); g.stroke(); }
+    /* mark the white page area outside the drawing so it can't be flooded */
+    const outside = new Uint8Array(S * S);
+    { const d0 = g.getImageData(0, 0, S, S).data, st = []; for (let i = 0; i < S; i++) st.push([i, 0], [i, S - 1], [0, i], [S - 1, i]);
+      while (st.length) { const [x, y] = st.pop(); if (x < 0 || y < 0 || x >= S || y >= S) continue; const k = y * S + x; if (outside[k]) continue; const i = k * 4; if (d0[i] < 200 || d0[i + 1] < 200 || d0[i + 2] < 200) continue; outside[k] = 1; st.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); } }
     const fill = (x0, y0) => {
+      if (outside[y0 * S + x0]) return false;
       const d = g.getImageData(0, 0, S, S), a = d.data, at = (x, y) => (y * S + x) * 4, i0 = at(x0, y0);
       if (a[i0] < 90 && a[i0 + 1] < 90 && a[i0 + 2] < 90) return false;           // tapped a line
       const tr = [a[i0], a[i0 + 1], a[i0 + 2]], nc = [parseInt(col.slice(1, 3), 16), parseInt(col.slice(3, 5), 16), parseInt(col.slice(5, 7), 16)];
       if (Math.abs(tr[0] - nc[0]) + Math.abs(tr[1] - nc[1]) + Math.abs(tr[2] - nc[2]) < 10) return false;
       const same = i => Math.abs(a[i] - tr[0]) + Math.abs(a[i + 1] - tr[1]) + Math.abs(a[i + 2] - tr[2]) < 110 && !(a[i] < 90 && a[i + 1] < 90 && a[i + 2] < 90);
       const st = [[x0, y0]]; const seen = new Uint8Array(S * S); let n = 0;
-      while (st.length) { const [x, y] = st.pop(); if (x < 0 || y < 0 || x >= S || y >= S) continue; const k = y * S + x; if (seen[k]) continue; seen[k] = 1; const i = k * 4; if (!same(i)) continue; a[i] = nc[0]; a[i + 1] = nc[1]; a[i + 2] = nc[2]; n++; st.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); }
+      while (st.length) { const [x, y] = st.pop(); if (x < 0 || y < 0 || x >= S || y >= S) continue; const k = y * S + x; if (seen[k]) continue; seen[k] = 1; const i = k * 4; if (!same(i) || outside[k]) continue; a[i] = nc[0]; a[i + 1] = nc[1]; a[i + 2] = nc[2]; n++; st.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); }
       g.putImageData(d, 0, 0); return n > 30;
     };
     cv.addEventListener("pointerup", e => { E.unlock(); E.idlePing(); const r = cv.getBoundingClientRect(); const x = Math.floor((e.clientX - r.left) / r.width * S), y = Math.floor((e.clientY - r.top) / r.height * S); if (fill(x, y)) { painted++; E.sfx("sparkle"); E.sparkleAt((e.clientX / innerWidth) * 100, (e.clientY / innerHeight) * 100, 6); } });
     cv.dataset.ok = "1"; cv.classList.add("tap");
     let done = false, btn = null;
-    const chk = setInterval(() => { if (painted >= 3 && !btn) btn = E.button("Finished! ✓", () => { done = true; }, { bottom: E.land() ? "18%" : "18%" }); }, 300);
+    const chk = setInterval(() => { if (painted >= 3 && !btn) btn = E.button("Finished! ✓", () => { done = true; }, { bottom: E.land() ? "18%" : "24%" }); }, 300);
     E.hintTarget = () => btn || cv; E.idlePing();
     await until(() => done); clearInterval(chk); btn.remove(); pal.remove(); E.burst(wrap, 40);
     wrap.classList.add("small");

@@ -265,7 +265,7 @@ img{-webkit-user-drag:none;pointer-events:none}
 .spell .ref span.glowL{box-shadow:0 0 0 4px var(--gold);animation:blink 1.2s infinite}
 .spell .gap{border-style:dashed;background:#fff6c9}.spell .filled{background:#d9ffe6;border-color:#5fd38a;border-style:solid}
 .tile{width:clamp(64px,15vmin,88px);height:clamp(64px,15vmin,88px);border-radius:20px;background:linear-gradient(#ffb8de,#c86bff);color:#fff;font:700 clamp(36px,8vmin,50px)/1 'Fredoka';display:grid;place-items:center;box-shadow:0 6px 0 #7b2f8f;text-shadow:0 2px 0 #7b2f8f;z-index:35}
-.board{position:absolute;z-index:20;left:50%;top:max(130px,17%);transform:translateX(-50%);width:min(92%,620px);border-radius:18px;background:#25604a;border:10px solid #b9824a;box-shadow:0 8px 0 #7a5228,0 0 30px #0006;padding:10px 12px 12px;color:#fff;text-align:center}
+.board{position:absolute;z-index:20;left:50%;top:max(150px,22%);transform:translateX(-50%);width:min(92%,620px);border-radius:18px;background:#25604a;border:10px solid #b9824a;box-shadow:0 8px 0 #7a5228,0 0 30px #0006;padding:10px 12px 12px;color:#fff;text-align:center}
 .board .ttl{font:700 18px 'Fredoka';opacity:.85}
 .board .word{display:flex;gap:6px;justify-content:center;margin:10px 0;flex-wrap:wrap}
 .board .word span{width:clamp(36px,9vmin,52px);height:clamp(44px,11vmin,60px);border-bottom:4px solid #fff;font:700 clamp(28px,7vmin,40px)/1.3 'Fredoka';color:#fff}
