@@ -306,3 +306,5 @@ img{-webkit-user-drag:none;pointer-events:none}
 @media print{body *{visibility:hidden}#cert,#cert *{visibility:visible}#cert{position:fixed;inset:0;margin:auto}}
 .chip{display:grid;place-items:center;overflow:hidden}.chip>img,.chip>.ph{width:100%!important;height:100%!important;display:block;object-fit:contain}
 .chip{position:relative}.chip>img,.chip>.ph{position:absolute!important;left:8%;top:8%;width:84%!important;height:84%!important}
+#title .sub{display:inline-block;margin-top:12px;padding:8px 18px;border-radius:24px;background:#3b1747cc;color:#fff;font-weight:600;text-shadow:none;box-shadow:0 0 18px #ff9bd288}
+#title .sub b{color:#ffd86b}
