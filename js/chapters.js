@@ -450,8 +450,8 @@
     const look = {};
     const model = E.obj("outfit_purple", { x: 50, y: E.land() ? 40 : 38, w: E.land() ? 30 : 42, h: E.land() ? 44 : 60, cls: "pop" }); model.style.zIndex = 10;
     const HS = { hair: [70, 14, 22], head: [50, 6, 34] };
-    let changes = 0;
-    tray(["outfit_purple", "outfit_pink", "outfit_rainbow", "outfit_blue", "outfit_green", "outfit_yellow"].map(k => ({ key: k, group: "dress" })), it => { const keep = [...model.querySelectorAll("[data-slot]")]; swapPic(model, it.key); keep.forEach(k => model.appendChild(k)); E.anim(model, "twirl", 700); E.burst(model, 14); changes++; }, { bottom: E.land() ? "24%" : "27%" }).classList.add("dress-tray");
+    let changes = 0, dress = "outfit_purple";
+    tray(["outfit_purple", "outfit_pink", "outfit_rainbow", "outfit_blue", "outfit_green", "outfit_yellow"].map(k => ({ key: k, group: "dress" })), it => { const keep = [...model.querySelectorAll("[data-slot]")]; dress = it.key; swapPic(model, it.key); keep.forEach(k => model.appendChild(k)); E.anim(model, "twirl", 700); E.burst(model, 14); changes++; }, { bottom: E.land() ? "24%" : "27%" }).classList.add("dress-tray");
     tray([["acc_bow_pink", "hair"], ["acc_bow_purple", "hair"], ["acc_bow_rainbow", "hair"], ["acc_band_pink", "head"], ["acc_band_purple", "head"], ["acc_tiara", "head"]].map(([key, group]) => ({ key, group })), it => {
       if (look[it.group] === it.key) { delete look[it.group]; wear(model, it.group, null); } else { look[it.group] = it.key; wear(model, it.group, it.key, HS[it.group]); E.sfx("sparkle"); }
       changes++;
@@ -460,6 +460,7 @@
     const chk = setInterval(() => { if (changes >= 2 && !btn) btn = E.button("I'm ready! ✓", () => { done = true; }, { bottom: "42%" }); }, 300);
     E.hintTarget = () => btn || document.querySelector(".tray .chip"); E.idlePing();
     await until(() => done); clearInterval(chk); btn.remove(); document.querySelectorAll(".tray").forEach(t => t.remove());
+    E.state.look = { dress, hair: look.hair || null, head: look.head || null }; E.save();
     E.anim(model, "twirl", 1400); E.burst(model, 50); bg.style.filter = "brightness(.75) saturate(.8)";
     await E.challengeDone(1, "Royal beauty!");
     model.remove();

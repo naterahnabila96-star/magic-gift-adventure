@@ -184,7 +184,7 @@ img{-webkit-user-drag:none;pointer-events:none}
 .jig{position:absolute;background-size:cover;border-radius:10px;box-shadow:0 4px 10px #0006;border:2px solid #fff}
 .letter{max-width:560px;background:linear-gradient(#fffdf7,#fff1f8);color:var(--ink);border-radius:20px;padding:26px 24px;box-shadow:0 0 0 6px #ffd86b,0 0 60px #ff9bd2aa;text-align:center}
 .letter .msg{font:700 clamp(26px,5.5vmin,44px)/1.15 'Mountains of Christmas',serif;color:#b0306f;min-height:2.4em}
-.cert{width:min(96vw,720px);aspect-ratio:1.414;max-height:90vh;background:radial-gradient(circle at 50% 0,#fff,#fff3fb);color:var(--ink);border-radius:18px;padding:4%;text-align:center;border:10px double #e0a21c;box-shadow:0 0 0 6px #fff,0 0 70px #ffd86b;display:flex;flex-direction:column;justify-content:center;gap:1%}
+.cert{box-sizing:border-box;width:min(90vw,720px);aspect-ratio:1.414;max-height:90vh;background:radial-gradient(circle at 50% 0,#fff,#fff3fb);color:var(--ink);border-radius:18px;padding:4%;text-align:center;border:10px double #e0a21c;box-shadow:0 0 0 6px #fff,0 0 70px #ffd86b;display:flex;flex-direction:column;justify-content:center;gap:1%}
 .cert .k{font:600 clamp(13px,2.2vmin,18px) 'Fredoka';letter-spacing:.06em;color:#9a5aa8}
 .cert .n{font:700 clamp(40px,9vmin,78px)/1 'Mountains of Christmas',serif;color:#a0307f}
 .cert .t{font:700 clamp(20px,4vmin,34px) 'Mountains of Christmas',serif;color:#d68a00}
@@ -296,9 +296,9 @@ img{-webkit-user-drag:none;pointer-events:none}
 #rainbowArc{position:absolute;z-index:3;left:50%;top:6%;width:min(140vw,900px);aspect-ratio:2;transform:translateX(-50%);border-radius:50% 50% 0 0/100% 100% 0 0;background:radial-gradient(circle at 50% 100%,transparent 54%,#a259ff 54.5% 58%,#3fb6ff 58% 62%,#4cd964 62% 66%,#ffd23f 66% 70%,#ff9f1c 70% 74%,#ff4d4d 74% 78%,transparent 78.5%);opacity:0;transition:opacity 1.5s;pointer-events:none;-webkit-mask:linear-gradient(#000 60%,transparent);mask:linear-gradient(#000 60%,transparent)}
 #rainbowArc.on{opacity:.75}
 /* finale */
-.fin-scene{display:grid;gap:12px;justify-items:center;text-align:center;max-width:560px}
-.fin-scene .pair{display:flex;gap:4vmin;align-items:flex-end;justify-content:center}
-.fin-scene .pair div{width:clamp(80px,22vmin,140px);aspect-ratio:1}
+.fin-scene{display:grid;gap:12px;justify-items:center;text-align:center;width:100%;max-width:560px;margin:0 auto;box-sizing:border-box}
+.fin-scene .pair{display:flex;gap:3vmin;width:100%;align-items:flex-end;justify-content:center}
+.fin-scene .pair div{flex:0 1 clamp(80px,22vmin,140px);min-width:0;aspect-ratio:1}
 .fin-scene .pair img,.fin-scene .pair .ph{width:100%;height:100%;object-fit:contain}
 .fin-scene .lines{font:700 clamp(28px,6vmin,44px)/1.15 'Mountains of Christmas',serif;color:#fff;text-shadow:0 0 14px #ff9bd2,0 3px 0 #a0307f}
 .letter .msg.long{font:600 clamp(17px,2.8vmin,21px)/1.5 'Fredoka';color:var(--ink);text-align:left;max-height:56vh;overflow:auto;min-height:0}
@@ -309,3 +309,9 @@ img{-webkit-user-drag:none;pointer-events:none}
 #title .sub{display:inline-block;margin-top:12px;padding:8px 18px;border-radius:24px;background:#3b1747cc;color:#fff;font-weight:600;text-shadow:none;box-shadow:0 0 18px #ff9bd288}
 #title .sub b{color:#ffd86b}
 #finTreasures div,#cert .trow div{width:clamp(52px,14vmin,84px);height:clamp(52px,14vmin,84px)}
+.myprincess{position:relative;width:100%;height:100%}
+.myprincess>img,.myprincess>.ph{width:100%;height:100%;object-fit:contain}
+.myprincess div img{width:100%;height:100%;object-fit:contain}
+.fin-scene .pair.big div{flex-basis:clamp(120px,34vmin,200px);aspect-ratio:.68}
+.fin-scene .pair.big div:last-child{flex-basis:clamp(90px,24vmin,150px);aspect-ratio:1}
+.cert .certp{height:clamp(90px,18vmin,150px);aspect-ratio:.66;margin:0 auto}

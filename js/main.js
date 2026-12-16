@@ -124,6 +124,16 @@
 
   /* ---------- grand finale ---------- */
   const tap = el => new Promise(r => { el.onclick = () => { E.unlock(); r(); }; });
+  /* the princess the child dressed up in chapter 4 */
+  function myPrincess() {
+    const p = E.P(), lk = (E.state && E.state.look) || { dress: p.name === "Sabel" ? "outfit_purple" : "outfit_pink" };
+    const host = document.createElement("div"); host.className = "myprincess";
+    host.appendChild(E.pic(lk.dress || "outfit_purple"));
+    const HS = { hair: [70, 14, 22], head: [50, 6, 34] };
+    ["hair", "head"].forEach(sl => { if (!lk[sl]) return; const [x, y, w] = HS[sl]; const d = document.createElement("div");
+      Object.assign(d.style, { position: "absolute", left: x + "%", top: y + "%", width: w + "%", aspectRatio: "1", transform: "translate(-50%,-50%)" }); d.appendChild(E.pic(lk[sl])); host.appendChild(d); });
+    return host;
+  }
   async function finale(fromMap) {
     const p = E.P();
     E.show("scene"); setupScene("bg_castle"); $("#stars").style.visibility = "hidden"; E.rainbow(true);
@@ -136,7 +146,7 @@
     ov.classList.add("on"); E.confetti(160); E.playV(E.VT("You've restored Christmas magic! Your final surprise is waiting!") || E.V(15)); btn.textContent = "Next";
     await tap(btn);
     // 2) Lumi's personal message
-    tr.innerHTML = ""; sc.innerHTML = `<div class="pair"><div></div></div>`; sc.querySelector(".pair div").appendChild(E.pic("lumi_cheer"));
+    tr.innerHTML = ""; sc.innerHTML = `<div class="pair big"><div></div><div></div></div>`; { const q2 = sc.querySelectorAll(".pair div"); q2[0].appendChild(myPrincess()); q2[1].appendChild(E.pic("lumi_cheer")); }
     $("#finT").textContent = "Princess " + p.name; pp.textContent = ""; E.stopVoice(); E.playV(E.VT(p.lumiFinal));
     for (let i = 1; i <= p.lumiFinal.length; i++) { pp.textContent = p.lumiFinal.slice(0, i); if (i % 3 === 0) await wait(30); }
     await tap(btn);
@@ -153,10 +163,11 @@
     if (p.mummyLine) await letter("Just for you, " + p.callName, [p.mummyLine, "— Mummy"], p.mummyLineAudio);
     if (C.daddyMessage && C.daddyMessage.length) await letter("A special message from Daddy", C.daddyMessage, C.daddyAudio);
     // 5) certificate
-    $("#cert").innerHTML = `<div class="k">CHRISTMAS ${C.year} CERTIFICATE</div><div class="w">Proudly presented to</div><div class="n">Princess ${p.name}</div><div class="t">${p.title}</div>
+    $("#cert").innerHTML = `<div class="k">CHRISTMAS ${C.year} CERTIFICATE</div><div class="certp"></div><div class="w">Proudly presented to</div><div class="n">Princess ${p.name}</div><div class="t">${p.title}</div>
       <div class="trow">${CH.map(() => "<div></div>").join("")}</div>
       <div class="w">${C.certificateText}</div>
       <div class="w" style="font-weight:600">Christmas ${C.year}</div><div class="w">Specially prepared by<br><span class="title-font" style="font-size:1.5em;color:#a0307f">${C.from}</span></div>`;
+    $("#cert .certp").appendChild(myPrincess());
     $("#cert").querySelectorAll(".trow div").forEach((d, i) => d.appendChild(E.pic(CH[i].treasure[0])));
     $("#ovCert").classList.add("on"); E.confetti(160); const cv = E.VT(`Princess ${p.name}, the ${p.title}!`); (cv ? E.playV(cv) : Promise.resolve()).then(() => E.playV(E.VT("Congratulations! You're officially a Christmas Magic Hero!") || E.V(17))).then(() => E.playV(E.VT("Merry Christmas, little princess! Sending you the biggest magical hug!") || E.V(18)));
     const close = to => { clearInterval(fw); E.rainbow(false); $("#ovCert").classList.remove("on"); $("#stars").style.visibility = ""; E.fadeTo(to); };
