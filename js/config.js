@@ -77,6 +77,21 @@ window.CONFIG = {
      The game finds the recording by matching the sentence it is about to show.
      Cues were matched automatically from the pauses; adjust a number if a line is cut off. */
   voiceFiles: {
+    "voice/lumi_sarah.mp3": [
+      [0, 4.68, "Hello, Baobei Sarah! I'm Lumi, the little Christmas reindeer!"],
+      [5.0, 12.69, "Look, Sarah! A little baby elephant is waving her trunk. Hello, Ellie! You look a bit sad..."],
+      [13.22, 20.32, "The colours are back! Now let's find Ellie's ribbon. Tap the snowy bushes to look behind them!"],
+      [20.68, 31.11, "Baobei Sarah, welcome to the Magical Doll Boutique! This little doll is going to a Christmas party, but she needs an outfit. Can you dress her up?"],
+      [31.4, 39.16, "Baobei Sarah, I heard you want to become a teacher! Your little students are waiting for you. Can you help them learn?"],
+      [39.41, 43.92, "Well done, Teacher Sarah! Your students are so happy!"],
+      [44.25, 52.55, "Art time! Teacher Sarah, colour the Christmas picture for your class. Pick a colour, then tap a space to fill it!"],
+      [52.77, 60.39, "Beautiful! Now give each of your students a magic star for working so hard. Tap each one!"],
+      [60.66, 69.1, "But first, every princess needs a beautiful outfit! Baobei Sarah, let's get you dressed for the royal party!"],
+      [69.33, 77.98, "Welcome to the Rainbow Waterpark and Playground! Ellie wants to play. Tap the slide, the swim ring and the blocks!"],
+      [78.1, 84.9, "You want to become a teacher. With your kind and patient heart, you will be a wonderful one!"],
+      [85.24, 104.43, "Baobei Sarah, your gentle heart, kindness and understanding bring happiness to everyone around you. One day, you might become a wonderful teacher who helps little children learn, grow and believe in themselves. Never stop sharing your beautiful heart."],
+      [104.72, 109.17, "Princess Sarah, the Princess of Compassion and Love!"]
+    ],
     "voice/lumi_sabel.mp3": [
       [0, 4.94, "Hello, Sabel darling! I'm Lumi, the little Christmas reindeer!"],
       [5.33, 11.91, "Look, Sabel! A little rabbit is hopping over. Hello, little Bunny! You look a bit sad..."],
