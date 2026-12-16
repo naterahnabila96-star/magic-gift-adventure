@@ -77,6 +77,23 @@ window.CONFIG = {
      The game finds the recording by matching the sentence it is about to show.
      Cues were matched automatically from the pauses; adjust a number if a line is cut off. */
   voiceFiles: {
+    "voice/friends.mp3": [
+      [0, 6.79, "Oh dear... the Christmas rainbow has disappeared, and my whole village has turned grey!"],
+      [7.2, 15.81, "I'm the most colourful snowman in the whole village! Thank you, little princess! Please take the Crystal of Colour."],
+      [16.42, 23.23, "Hello, Princess Sabel! Will you be my friend? I lost my favourite scarf in the snow..."],
+      [23.67, 30.63, "Yay! My scarf! Thank you, Sabel darling! I'll hop along with you all the way!"],
+      [31.11, 38.05, "Hello, Princess Sarah! Will you be my friend? I lost my favourite pink ribbon in the snow..."],
+      [38.43, 45.5, "Yay! My ribbon! Thank you, Baobei Sarah! I'll come with you on the whole adventure!"],
+      [45.92, 52.96, "Grrrumble! Oh, excuse me! We forest animals haven't eaten all day..."],
+      [53.3, 55.08, "Nom nom nom! Yummy!"],
+      [55.34, 63.4, "That was the best Christmas picnic ever! You have such a kind heart, little princess!"],
+      [63.75, 70.4, "Ta-da! I love my outfit! Thank you, Sarah! Can I come to your class too?"],
+      [70.8, 73.62, "Teacher Sarah, how do we spell this word?"],
+      [74.07, 76.8, "Yay! Thank you, Teacher Sarah!"],
+      [77.07, 85.31, "Our kingdom is shining with rainbow light again! Thank you, little princess. Please take the Starlight Crystal!"],
+      [85.76, 91.85, "Brrr... I'm cold, and I bumped my knee... and I feel a bit lonely..."],
+      [92.34, 97.41, "I feel so much better now! You're so kind, little princess!"]
+    ],
     "voice/lumi_sarah.mp3": [
       [0, 4.68, "Hello, Baobei Sarah! I'm Lumi, the little Christmas reindeer!"],
       [5.0, 12.69, "Look, Sarah! A little baby elephant is waving her trunk. Hello, Ellie! You look a bit sad..."],
