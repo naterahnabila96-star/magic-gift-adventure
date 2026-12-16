@@ -117,7 +117,7 @@
   /* look up a new recording by its sentence */
   const norm = t => String(t).toLowerCase().replace(/[^a-z0-9]/g, "");
   const VIDX = {};
-  Object.entries(C.voiceFiles || {}).forEach(([file, rows]) => rows.forEach(([s, e2, t]) => { VIDX[norm(t)] = { file, cue: [s, e2] }; }));
+  Object.entries(C.voiceFiles || {}).sort((a, b) => /_fix/.test(a[0]) - /_fix/.test(b[0])).forEach(([file, rows]) => rows.forEach(([s, e2, t]) => { VIDX[norm(t)] = { file, cue: [s, e2] }; }));
   E.VT = t => VIDX[norm(t)] || null;
   E.voiceFor = t => VIDX[norm(t)] || null;
   const OLD = { "Yay! You're amazing!": 6, "Oopsie! Let's try again!": 7, "Take your time. I'm right here!": 8, "Hooray! You've discovered a magical treasure!": 9 };

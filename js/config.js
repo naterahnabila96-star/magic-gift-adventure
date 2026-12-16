@@ -81,8 +81,16 @@ window.CONFIG = {
      The game finds the recording by matching the sentence it is about to show.
      Cues were matched automatically from the pauses; adjust a number if a line is cut off. */
   voiceFiles: {
-    "voice/lumi_sabel_colour.mp3": [
-      [0, 9.87, "Sabel darling, let's colour a magical Christmas picture! Pick a colour, then tap a space to fill it. You can use any colours you like!"]
+    "voice/lumi_sabel_fix.mp3": [
+      [0, 7.56, "The Magical Rainbow Christmas! A Christmas adventure for Sabel and Sarah, from Aunty Nabila!"],
+      [7.84, 12.78, "Hello, Sabel darling! I'm Lumi, the little Christmas reindeer!"],
+      [13.06, 20.17, "Look, Sabel! A little rabbit is hopping over. Hello, little Bunny! You look a bit sad..."],
+      [20.54, 29.53, "Hello, Sabel darling! Hehehe! I heard you love toy phones. Press the number buttons... I'll make funny faces!"],
+      [29.75, 39.67, "Sabel darling, let's colour a magical Christmas picture! Pick a colour, then tap a space to fill it. You can use any colours you like!"],
+      [40.08, 48.42, "But first, every princess needs a beautiful outfit! Sabel darling, let's get you dressed for the royal party!"],
+      [48.69, 59.27, "Sabel darling, your laughter, playful spirit and caring heart make the world a happier place. Never stop being your wonderful little self."],
+      [59.76, 64.04, "Princess Sabel, the Princess of Joy and Kindness!"],
+      [64.3, 74.92, "Sabel and Sarah: two sisters, best friends forever. You share, you protect each other, and you always make up with a big hug!"]
     ],
     "voice/friends.mp3": [
       [0, 6.79, "Oh dear... the Christmas rainbow has disappeared, and my whole village has turned grey!"],
