@@ -81,6 +81,10 @@ window.CONFIG = {
      The game finds the recording by matching the sentence it is about to show.
      Cues were matched automatically from the pauses; adjust a number if a line is cut off. */
   voiceFiles: {
+    "voice/friends_sabel_fix.mp3": [
+      [0, 6.6, "Hello, Princess Sabel! Will you be my friend? I lost my favourite scarf in the snow..."],
+      [7.08, 14.03, "Yay! My scarf! Thank you, Sabel darling! I'll hop along with you all the way!"]
+    ],
     "voice/lumi_sabel_fix.mp3": [
       [0, 7.56, "The Magical Rainbow Christmas! A Christmas adventure for Sabel and Sarah, from Aunty Nabila!"],
       [7.84, 12.78, "Hello, Sabel darling! I'm Lumi, the little Christmas reindeer!"],
