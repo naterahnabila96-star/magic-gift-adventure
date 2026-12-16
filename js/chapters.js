@@ -405,17 +405,22 @@
     g.fillStyle = "#fff"; g.fillRect(0, 0, S, S);
     if (ready) g.drawImage(img, 0, 0, S, S);
     else { g.strokeStyle = "#333"; g.lineWidth = 6; g.beginPath(); g.moveTo(300, 60); g.lineTo(480, 470); g.lineTo(120, 470); g.closePath(); g.stroke(); g.strokeRect(260, 470, 80, 70); g.beginPath(); g.arc(300, 50, 30, 0, 7); g.stroke(); }
+    await new Promise(r => requestAnimationFrame(() => setTimeout(r, 30)));   // let the page paint first
+    /* fast flood helper on a typed-array stack */
+    const STK = new Int32Array(S * S * 4 + 16);
+    const flood = (seed, ok, mark) => { let sp = 0, n = 0; STK[sp++] = seed; while (sp) { const k = STK[--sp]; if (!ok(k)) continue; mark(k); n++; const x = k % S; if (x > 0) STK[sp++] = k - 1; if (x < S - 1) STK[sp++] = k + 1; if (k >= S) STK[sp++] = k - S; if (k < S * S - S) STK[sp++] = k + S; } return n; };
+    const d0 = g.getImageData(0, 0, S, S).data, light = k => d0[k * 4] >= 200 && d0[k * 4 + 1] >= 200 && d0[k * 4 + 2] >= 200;
     /* mark the white page area outside the drawing so it can't be flooded */
     const outside = new Uint8Array(S * S);
-    { const d0 = g.getImageData(0, 0, S, S).data, st = []; for (let i = 0; i < S; i++) st.push([i, 0], [i, S - 1], [0, i], [S - 1, i]);
-      while (st.length) { const [x, y] = st.pop(); if (x < 0 || y < 0 || x >= S || y >= S) continue; const k = y * S + x; if (outside[k]) continue; const i = k * 4; if (d0[i] < 200 || d0[i + 1] < 200 || d0[i + 2] < 200) continue; outside[k] = 1; st.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); } }
+    for (let i = 0; i < S; i++) for (const k of [i, (S - 1) * S + i, i * S, i * S + S - 1]) flood(k, q => !outside[q] && light(q), q => { outside[q] = 1; });
     /* number each space so we know when the whole picture is coloured */
     const region = new Int32Array(S * S); let nReg = 0; const coloured = new Set();
-    { const d0 = g.getImageData(0, 0, S, S).data;
-      for (let k0 = 0; k0 < S * S; k0 += 7) { if (outside[k0] || region[k0] || d0[k0 * 4] < 200) continue;
-        const id = nReg + 1, st = [k0]; let n = 0;
-        while (st.length) { const k = st.pop(); if (region[k] || outside[k]) continue; const i = k * 4; if (d0[i] < 200 || d0[i + 1] < 200 || d0[i + 2] < 200) continue; region[k] = id; n++; const x = k % S; if (x > 0) st.push(k - 1); if (x < S - 1) st.push(k + 1); if (k >= S) st.push(k - S); if (k < S * S - S) st.push(k + S); }
-        if (n > 1200) nReg = id; else for (let k = 0; k < S * S; k++) if (region[k] === id) region[k] = -1; } }
+    for (let k0 = 0; k0 < S * S; k0 += 7) {
+      if (outside[k0] || region[k0] || !light(k0)) continue;
+      const id = nReg + 1, cells = [];
+      flood(k0, q => !region[q] && !outside[q] && light(q), q => { region[q] = id; cells.push(q); });
+      if (cells.length > 1200) nReg = id; else cells.forEach(q => { region[q] = -1; });
+    }
     const fill = (x0, y0) => {
       if (outside[y0 * S + x0]) return false;
       if (region[y0 * S + x0] > 0) coloured.add(region[y0 * S + x0]);
@@ -424,8 +429,8 @@
       const tr = [a[i0], a[i0 + 1], a[i0 + 2]], nc = [parseInt(col.slice(1, 3), 16), parseInt(col.slice(3, 5), 16), parseInt(col.slice(5, 7), 16)];
       if (Math.abs(tr[0] - nc[0]) + Math.abs(tr[1] - nc[1]) + Math.abs(tr[2] - nc[2]) < 10) return false;
       const same = i => Math.abs(a[i] - tr[0]) + Math.abs(a[i + 1] - tr[1]) + Math.abs(a[i + 2] - tr[2]) < 110 && !(a[i] < 90 && a[i + 1] < 90 && a[i + 2] < 90);
-      const st = [[x0, y0]]; const seen = new Uint8Array(S * S); let n = 0;
-      while (st.length) { const [x, y] = st.pop(); if (x < 0 || y < 0 || x >= S || y >= S) continue; const k = y * S + x; if (seen[k]) continue; seen[k] = 1; const i = k * 4; if (!same(i) || outside[k]) continue; a[i] = nc[0]; a[i + 1] = nc[1]; a[i + 2] = nc[2]; n++; st.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); }
+      const seen = new Uint8Array(S * S);
+      const n = flood(y0 * S + x0, k => { if (seen[k] || outside[k]) return false; seen[k] = 1; return same(k * 4); }, k => { const i = k * 4; a[i] = nc[0]; a[i + 1] = nc[1]; a[i + 2] = nc[2]; });
       g.putImageData(d, 0, 0); return n > 30;
     };
     cv.addEventListener("pointerup", e => { E.unlock(); E.idlePing(); const r = cv.getBoundingClientRect(); const x = Math.floor((e.clientX - r.left) / r.width * S), y = Math.floor((e.clientY - r.top) / r.height * S); if (fill(x, y)) { painted++; E.sfx("sparkle"); E.sparkleAt((e.clientX / innerWidth) * 100, (e.clientY / innerHeight) * 100, 6); } });
