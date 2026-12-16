@@ -103,19 +103,20 @@
     await E.say("lumi", "Now let's dress up the snowman! Tap anything you like to put it on him. Tap again to swap. There's no wrong way!");
     E.task("deco_hat", "Dress the snowman your way!");
     snow.classList.remove("float");
-    const SLOTS = { head: [50, 6, 44], ears: [50, 11, 72], nose: [53, 32, 16], neck: [50, 53, 42], body: [50, 74, 12] };
-    const items = [["deco_hat", "head"], ["deco_tophat", "head"], ["deco_carrot", "nose"], ["deco_scarf_rainbow", "neck"], ["deco_buttons", "body"]];
+    const SLOTS = { head: [50, 6, 44], ears: [50, 11, 72], nose: [53, 29, 15], neck: [50, 62, 40], body: [50, 74, 12] };
+    const items = [["deco_hat", "head"], ["deco_tophat", "head"], ["deco_carrot", "nose"], ["deco_scarf_rainbow", "neck"]];
     let dressed = new Set();
     tray(items.map(([key, slot]) => ({ key, group: slot })), it => {
       const on = snow.querySelector(`[data-slot="${it.group}"]`);
       if (on && on.dataset.key === it.key) { wear(snow, it.group, null); dressed.delete(it.group); }
       else { wear(snow, it.group, it.key, SLOTS[it.group]); dressed.add(it.group); E.burst(snow, 10); E.anim(snow, "bounce"); }
+      if (dressed.size >= 2 && !snow._happy && E.has("snowman_plain_happy")) { snow._happy = true; const keep = [...snow.querySelectorAll("[data-slot]")]; swapPic(snow, "snowman_plain_happy"); keep.forEach(k => snow.appendChild(k)); E.sfx("sparkle"); }
     });
     let finished = false, btn = null;
     const chk = setInterval(() => { if (dressed.size >= 3 && !btn) btn = E.button("He looks great! ✓", () => { finished = true; }); }, 300);
     E.hintTarget = () => btn || document.querySelector(".tray .chip"); E.idlePing();
     await until(() => finished); clearInterval(chk); btn.remove(); document.querySelector(".tray").remove();
-    if (E.has("snowman_plain_happy")) { const keep = [...snow.querySelectorAll("[data-slot]")]; swapPic(snow, "snowman_plain_happy"); keep.forEach(k => snow.appendChild(k)); }
+    if (E.has("snowman_plain_happy") && !snow._happy) { const keep = [...snow.querySelectorAll("[data-slot]")]; swapPic(snow, "snowman_plain_happy"); keep.forEach(k => snow.appendChild(k)); }
     snow.style.filter = ""; bg.style.filter = "saturate(1.1)"; E.anim(snow, "bounce"); E.burst(snow, 50); E.confetti(80);
     await E.challengeDone(3, "So stylish!");
     await E.say("snowman2", "I'm the most colourful snowman in the whole village! Thank you, little princess! Please take the Crystal of Colour.");
@@ -256,11 +257,10 @@
     await E.say("lumi", "Let's wrap a present for Santa's sleigh! Pick a paper colour, a bow and some stickers. Mix them any way you like!");
     E.task("present_white", "Decorate your present!");
     const box = E.obj("present_white", { x: 50, y: E.land() ? 42 : 40, w: 46, cls: "pop" }); box.style.zIndex = 10;
-    const tint = document.createElement("div"); tint.className = "tint"; if (E.has("present_white")) tint.style.webkitMaskImage = tint.style.maskImage = "url(assets/present_white.webp)"; box.appendChild(tint);
     const RB = "linear-gradient(135deg,#ff4d4d,#ff9f1c,#ffd23f,#4cd964,#3fb6ff,#a259ff)";
     let papered = false, extras = 0, stickerN = 0;
     const SPOT = [[30, 62], [68, 66], [44, 80], [74, 44], [26, 40], [58, 52]];
-    tray([{ colour: "#a259ff", group: "paper", label: "Purple" }, { colour: "#ff6fb5", group: "paper", label: "Pink" }, { colour: RB, group: "paper", label: "Rainbow" }, { colour: "#ffd23f", group: "paper", label: "Gold" }, { colour: "#3fb6ff", group: "paper", label: "Blue" }], it => { tint.style.background = it.colour; papered = true; E.burst(box, 12); E.anim(box, "bounce"); }, { bottom: E.land() ? "24%" : "26%" });
+    tray([{ colour: "#a259ff", group: "paper", paper: "present_purple", label: "Purple" }, { colour: "#ff6fb5", group: "paper", paper: "present_pink", label: "Pink" }, { colour: RB, group: "paper", paper: "present_rainbow", label: "Rainbow" }, { colour: "#ffd23f", group: "paper", paper: "present_gold", label: "Gold" }, { colour: "#3fb6ff", group: "paper", paper: "present_blue", label: "Blue" }], it => { const keep = [...box.querySelectorAll("[data-slot]")]; swapPic(box, it.paper); keep.forEach(k => box.appendChild(k)); papered = true; E.burst(box, 12); E.anim(box, "bounce"); }, { bottom: E.land() ? "24%" : "26%" });
     const t2 = tray([{ key: "acc_bow_purple", group: "bow" }, { key: "acc_bow_pink", group: "bow" }, { key: "acc_bow_rainbow", group: "bow" }, { key: "stk_star", group: "s1" }, { key: "stk_heart", group: "s2" }, { key: "orn_star", group: "s3" }], it => {
       if (it.group === "bow") wear(box, "bow", it.key, [50, 14, 46]);
       else { wear(box, "st" + (stickerN % SPOT.length), it.key, [...SPOT[stickerN % SPOT.length], 18]); stickerN++; }

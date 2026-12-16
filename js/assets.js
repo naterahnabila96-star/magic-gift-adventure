@@ -86,6 +86,7 @@
 
   // ---- Rainbow Christmas revision ----
   const N = (k, d) => add(k, k + ".png", "sprite", `${STYLE}. ${d}. ${CUT}`);
+  ["purple", "pink", "rainbow", "gold", "blue"].forEach(c => N("present_" + c, "tinted present"));
   N("snowman_plain_happy", "the same cute snowman, very happy, arms raised, NO hat, NO scarf, NO nose");
   [["doll_base", "plain white dress"], ["doll_pink", "pink princess ball gown"], ["doll_purple", "purple princess ball gown"], ["doll_rainbow", "rainbow party dress"], ["doll_casual", "T-shirt and denim skirt"], ["doll_pyjamas", "cosy Christmas pyjamas"]].forEach(([k, d]) => N(k, "the same chibi baby doll with two brown pigtails, identical pose, wearing a " + d));
   [["acc_bow_pink", "pink satin hair bow"], ["acc_bow_purple", "purple hair bow"], ["acc_bow_rainbow", "rainbow hair bow"], ["acc_band_pink", "pink heart headband"], ["acc_band_purple", "purple star headband"], ["acc_tiara", "small golden tiara"], ["acc_shoes_pink", "pair of pink ballet shoes"], ["acc_shoes_purple", "pair of purple sparkly shoes"], ["acc_necklace", "pearl necklace"]].forEach(([k, d]) => N(k, d));
