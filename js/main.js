@@ -12,11 +12,17 @@
   E.preload(f => { $("#loadbar").style.width = Math.round(f * 100) + "%"; }).then(() => {
     E.initFx();
     E.setBg($("#titleBg"), "bg_title", "bg_village"); E.setBg($("#chooseBg"), "bg_title", "bg_village"); E.setBg($("#mapBg"), "bg_map", "bg_forest");
-    $("#loading").remove(); E.show("title");
-    const tl = E.makeLumi($("#title")); tl.walkIn("right");
+    // first tap opens the sound on iPhone, so Lumi can introduce the game on the title screen
+    const ld = $("#loading"); ld.querySelector(".bar").style.display = "none"; $("#loadtx").innerHTML = "";
+    const go = document.createElement("button"); go.className = "big-btn"; go.textContent = "Tap to open the magic"; go.style.marginTop = "18px"; $("#loadtx").appendChild(go);
+    go.onclick = () => {
+      E.unlock(); E.sfx("magic"); ld.remove(); E.show("title");
+      const tl = E.makeLumi($("#title")); tl.walkIn("right");
+      setTimeout(() => E.playV(E.VT("The Magical Rainbow Christmas! A Christmas adventure for Sabel and Sarah, from Aunty Nabila!")), 500);
+    };
   });
 
-  $("#startBtn").onclick = () => { E.unlock(); E.sfx("magic"); if (E.music) E.setMusic(true); E.playV(E.VT("The Magical Rainbow Christmas! A Christmas adventure for Sabel and Sarah, from Aunty Nabila!")).then(() => { if ($("#choose").classList.contains("on")) E.playV(E.VT("Who is playing today? Tap your picture!")); }); E.fadeTo(() => { buildChoose(); E.show("choose"); }); };
+  $("#startBtn").onclick = () => { E.unlock(); E.sfx("magic"); if (E.music) E.setMusic(true); setTimeout(() => E.playV(E.VT("Who is playing today? Tap your picture!")), 700); E.fadeTo(() => { buildChoose(); E.show("choose"); }); };
 
   /* ---------- choose princess ---------- */
   function buildChoose() {
