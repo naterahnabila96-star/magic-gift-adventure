@@ -77,6 +77,23 @@ window.CONFIG = {
      The game finds the recording by matching the sentence it is about to show.
      Cues were matched automatically from the pauses; adjust a number if a line is cut off. */
   voiceFiles: {
+    "voice/lumi_3_story.mp3": [
+      [0, 6.92, "Oh no! The princess kingdom has lost its magical light! Let's make it sparkle again!"],
+      [7.14, 14.33, "The magic crystals are floating in the water! Catch six of them to bring back the kingdom's rainbow light!"],
+      [14.63, 19.61, "We've reached the Castle of Love! One last adventure awaits!"],
+      [19.86, 27.17, "Aunty Nabila says the greatest Christmas magic of all comes from kindness, love and family."],
+      [27.57, 37.49, "Oh, poor little one! Let's take care of the little fawn. Give her a blanket, a warm drink and a plaster, and pat her gently."],
+      [37.9, 49.04, "Look! A magical heart is broken into five pieces: Love, Kindness, Sharing, Courage and Family. Put it back together!"],
+      [49.36, 59.93, "Sabel and Sarah: two sisters, best friends forever. You share, you protect each other, and you always make up with a big hug!"],
+      [60.24, 67.33, "Now the most important magic! Put each treasure into its place in the castle's magic lock."],
+      [67.53, 77.69, "Hehe! Aunty Nabila's squishies came out to celebrate! She's busy playing her computer games... but she made this whole adventure just for you!"],
+      [77.99, 82.83, "You've restored Christmas magic! Your final surprise is waiting!"],
+      [83.16, 89.74, "Two little princesses. Two beautiful hearts. One magical sisterhood."],
+      [90.15, 94.35, "Different hearts, equally special, equally loved."],
+      [94.64, 98.04, "But wait! Mummy has a special message for you!"],
+      [98.27, 103.15, "Congratulations! You're officially a Christmas Magic Hero!"],
+      [103.37, 108.93, "Merry Christmas, little princess! Sending you the biggest magical hug!"]
+    ],
     "voice/lumi_2_story.mp3": [
       [0, 5.54, "Oh no! The snowman has lost his magical colours! Let's help him!"],
       [5.82, 10.22, "Let's bring back the rainbow first. Then we'll help our new friend!"],
