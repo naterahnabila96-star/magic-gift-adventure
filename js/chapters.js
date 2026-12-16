@@ -422,8 +422,16 @@
     const outside = new Uint8Array(S * S);
     { const d0 = g.getImageData(0, 0, S, S).data, st = []; for (let i = 0; i < S; i++) st.push([i, 0], [i, S - 1], [0, i], [S - 1, i]);
       while (st.length) { const [x, y] = st.pop(); if (x < 0 || y < 0 || x >= S || y >= S) continue; const k = y * S + x; if (outside[k]) continue; const i = k * 4; if (d0[i] < 200 || d0[i + 1] < 200 || d0[i + 2] < 200) continue; outside[k] = 1; st.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); } }
+    /* number each space so we know when the whole picture is coloured */
+    const region = new Int32Array(S * S); let nReg = 0; const coloured = new Set();
+    { const d0 = g.getImageData(0, 0, S, S).data;
+      for (let k0 = 0; k0 < S * S; k0 += 7) { if (outside[k0] || region[k0] || d0[k0 * 4] < 200) continue;
+        const id = nReg + 1, st = [k0]; let n = 0;
+        while (st.length) { const k = st.pop(); if (region[k] || outside[k]) continue; const i = k * 4; if (d0[i] < 200 || d0[i + 1] < 200 || d0[i + 2] < 200) continue; region[k] = id; n++; const x = k % S; if (x > 0) st.push(k - 1); if (x < S - 1) st.push(k + 1); if (k >= S) st.push(k - S); if (k < S * S - S) st.push(k + S); }
+        if (n > 150) nReg = id; else for (let k = 0; k < S * S; k++) if (region[k] === id) region[k] = -1; } }
     const fill = (x0, y0) => {
       if (outside[y0 * S + x0]) return false;
+      if (region[y0 * S + x0] > 0) coloured.add(region[y0 * S + x0]);
       const d = g.getImageData(0, 0, S, S), a = d.data, at = (x, y) => (y * S + x) * 4, i0 = at(x0, y0);
       if (a[i0] < 90 && a[i0 + 1] < 90 && a[i0 + 2] < 90) return false;           // tapped a line
       const tr = [a[i0], a[i0 + 1], a[i0 + 2]], nc = [parseInt(col.slice(1, 3), 16), parseInt(col.slice(3, 5), 16), parseInt(col.slice(5, 7), 16)];
@@ -436,9 +444,10 @@
     cv.addEventListener("pointerup", e => { E.unlock(); E.idlePing(); const r = cv.getBoundingClientRect(); const x = Math.floor((e.clientX - r.left) / r.width * S), y = Math.floor((e.clientY - r.top) / r.height * S); if (fill(x, y)) { painted++; E.sfx("sparkle"); E.sparkleAt((e.clientX / innerWidth) * 100, (e.clientY / innerHeight) * 100, 6); } });
     cv.dataset.ok = "1"; cv.classList.add("tap");
     let done = false, btn = null;
-    const chk = setInterval(() => { if (painted >= 6 && !btn) btn = E.button("I'm all done! ✓", () => { done = true; }, { bottom: E.land() ? "18%" : "24%" }); }, 300);
+    const chk = setInterval(() => { if (nReg && coloured.size >= nReg && !done) { done = true; E.toastSmall(wrap, "All coloured! Beautiful!"); }
+      if (painted >= 4 && !btn) btn = E.button("I'm all done! ✓", () => { done = true; }, { bottom: E.land() ? "18%" : "24%" }); }, 300);
     E.hintTarget = () => btn || cv; E.idlePing();
-    await until(() => done); clearInterval(chk); btn.remove(); pal.remove(); E.burst(wrap, 40);
+    await until(() => done); clearInterval(chk); if (btn) btn.remove(); pal.remove(); E.burst(wrap, 40); await wait(600);
     wrap.classList.add("small");
     return wrap;
   }
