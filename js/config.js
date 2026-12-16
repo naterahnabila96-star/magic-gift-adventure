@@ -77,7 +77,7 @@ window.CONFIG = {
      intro_s / intro_r / s.mp3 / r.mp3 are OFF until their words are checked
      (they may mention old favourites).                                         */
   playOldPersonalAudio: false,
-  deviceVoice: true,     // true = Lumi's lines without a recording are read by the phone's own voice (free)
+  deviceVoice: false,    // true = Lumi's lines without a recording are read by the phone's own voice (free)
   commonFile: "common.mp3",
   common: [
     [0.00, 5.62], [5.99, 10.71], [11.04, 16.50], [16.91, 22.31], [22.68, 28.17], [28.37, 30.82],
