@@ -81,6 +81,9 @@ window.CONFIG = {
      The game finds the recording by matching the sentence it is about to show.
      Cues were matched automatically from the pauses; adjust a number if a line is cut off. */
   voiceFiles: {
+    "voice/lumi_sabel_colour.mp3": [
+      [0, 9.87, "Sabel darling, let's colour a magical Christmas picture! Pick a colour, then tap a space to fill it. You can use any colours you like!"]
+    ],
     "voice/friends.mp3": [
       [0, 6.79, "Oh dear... the Christmas rainbow has disappeared, and my whole village has turned grey!"],
       [7.2, 15.81, "I'm the most colourful snowman in the whole village! Thank you, little princess! Please take the Crystal of Colour."],
