@@ -367,7 +367,7 @@
   function pupilRow(look) {
     const keys = [null, "elephant_happy", "toy_bear", "toy_rabbu"]; const n = keys.length;
     return keys.map((k, i) => {
-      const x = E.land() ? 50 + (i - (n - 1) / 2) * 13 : 38 + (i - (n - 1) / 2) * 20, y = E.land() ? 84 : 86;
+      const x = E.land() ? 50 + (i - (n - 1) / 2) * 13 : 50 + (i - (n - 1) / 2) * 22, y = E.land() ? 84 : 75;
       const el = k ? E.obj(k, { x, y, w: 17 }) : dollEl(x, y - 3, 13, look);
       el.style.zIndex = 15; el.classList.add("pupil"); return el;
     });
@@ -387,7 +387,7 @@
     const pool = shuffle([...need, ...shuffle("BDGHMPSTUWZ".split("").filter(c => !need.includes(c))).slice(0, 3)]);
     const tiles = pool.map((c, i) => {
       const t = document.createElement("button"); t.className = "obj tile pop tap"; t.textContent = c;
-      Object.assign(t.style, { left: 50 + (i - (pool.length - 1) / 2) * (E.land() ? 9 : 17) + "%", top: E.land() ? "64%" : "66%" });
+      Object.assign(t.style, { left: 50 + (i - (pool.length - 1) / 2) * (E.land() ? 9 : 17) + "%", top: E.land() ? "64%" : "53%" });
       t.dataset.ok = c === need[0] ? "1" : ""; E.layer.appendChild(t);
       t.onclick = () => {
         E.unlock(); E.idlePing(); const k = filled.length; if (k >= need.length || t.disabled) return;
