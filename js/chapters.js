@@ -103,7 +103,7 @@
     await E.say("lumi", "Now let's dress up the snowman! Tap anything you like to put it on him. Tap again to swap. There's no wrong way!");
     E.task("deco_hat", "Dress the snowman your way!");
     snow.classList.remove("float");
-    const SLOTS = { head: [50, 4, 68], nose: [53, 29, 15], neck: [50, 54, 50] };
+    const SLOTS = { head: [50, 4, 68], nose: [53, 29, 15], neck: [50, 60, 46] };
     const POS = { deco_tophat: [50, 1, 56] };
     const items = [["deco_hat", "head"], ["deco_tophat", "head"], ["deco_carrot", "nose"], ["deco_scarf_rainbow", "neck"]];
     let dressed = new Set();
