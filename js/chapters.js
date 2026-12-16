@@ -253,27 +253,14 @@
     await wait(600); ph.remove();
     await E.challengeDone(1, "Ring ring!");
 
-    /* mission 2: wrap and decorate a present */
-    await E.say("lumi", "Let's wrap a present for Santa's sleigh! Pick a paper colour, a bow and some stickers. Mix them any way you like!");
-    E.task("present_white", "Decorate your present!");
-    const box = E.obj("present_white", { x: 50, y: E.land() ? 42 : 40, w: 46, cls: "pop" }); box.style.zIndex = 10;
-    const RB = "linear-gradient(135deg,#ff4d4d,#ff9f1c,#ffd23f,#4cd964,#3fb6ff,#a259ff)";
-    let papered = false, extras = 0, stickerN = 0;
-    const SPOT = [[30, 62], [68, 66], [44, 80], [74, 44], [26, 40], [58, 52]];
-    tray([{ colour: "#a259ff", group: "paper", paper: "present_purple", label: "Purple" }, { colour: "#ff6fb5", group: "paper", paper: "present_pink", label: "Pink" }, { colour: RB, group: "paper", paper: "present_rainbow", label: "Rainbow" }, { colour: "#ffd23f", group: "paper", paper: "present_gold", label: "Gold" }, { colour: "#3fb6ff", group: "paper", paper: "present_blue", label: "Blue" }], it => { const keep = [...box.querySelectorAll("[data-slot]")]; swapPic(box, it.paper); keep.forEach(k => box.appendChild(k)); papered = true; E.burst(box, 12); E.anim(box, "bounce"); }, { bottom: E.land() ? "24%" : "26%" });
-    const t2 = tray([{ key: "acc_bow_purple", group: "bow" }, { key: "acc_bow_pink", group: "bow" }, { key: "acc_bow_rainbow", group: "bow" }, { key: "stk_star", group: "s1" }, { key: "stk_heart", group: "s2" }, { key: "orn_star", group: "s3" }], it => {
-      if (it.group === "bow") wear(box, "bow", it.key, [50, 14, 46]);
-      else { wear(box, "st" + (stickerN % SPOT.length), it.key, [...SPOT[stickerN % SPOT.length], 18]); stickerN++; }
-      extras++; E.sfx("sparkle"); E.burst(box, 10);
-    });
-    t2.style.bottom = E.land() ? "10%" : "13%";
-    let done = false, btn = null;
-    const chk = setInterval(() => { if (papered && extras >= 2 && !btn) btn = E.button("All wrapped! ✓", () => { done = true; }, { bottom: "40%" }); }, 300);
-    E.hintTarget = () => btn || document.querySelector(".tray .chip"); E.idlePing();
-    await until(() => done); clearInterval(chk); btn.remove(); document.querySelectorAll(".tray").forEach(t => t.remove());
-    E.anim(box, "bounce"); E.burst(box, 50);
-    await E.challengeDone(2, "Beautiful present!");
-    await E.fly(box, 82, 22, 700, .4); box.remove();
+    /* mission 2: colour the Christmas picture */
+    await E.say("lumi", "Sabel darling, let's colour a magical Christmas picture! Pick a colour, then tap a space to fill it. You can use any colours you like!");
+    E.task(E.has("colouring_page") ? "colouring_page" : "present_white", "Colour the picture!");
+    { const lumEl = document.querySelector(".screen.on #lumi"); if (lumEl) lumEl.style.visibility = "hidden";
+      const art = await colouring(null);
+      if (lumEl) lumEl.style.visibility = "";
+      await E.challengeDone(2, "Beautiful colours!");
+      art.remove(); }
 
     /* mission 3: picture letter matching */
     await E.say("lumi", "Last one! Look at the picture and the word. One letter is missing. Find the same letter and put it in the empty box!");
@@ -428,7 +415,7 @@
       for (let k0 = 0; k0 < S * S; k0 += 7) { if (outside[k0] || region[k0] || d0[k0 * 4] < 200) continue;
         const id = nReg + 1, st = [k0]; let n = 0;
         while (st.length) { const k = st.pop(); if (region[k] || outside[k]) continue; const i = k * 4; if (d0[i] < 200 || d0[i + 1] < 200 || d0[i + 2] < 200) continue; region[k] = id; n++; const x = k % S; if (x > 0) st.push(k - 1); if (x < S - 1) st.push(k + 1); if (k >= S) st.push(k - S); if (k < S * S - S) st.push(k + S); }
-        if (n > 150) nReg = id; else for (let k = 0; k < S * S; k++) if (region[k] === id) region[k] = -1; } }
+        if (n > 1200) nReg = id; else for (let k = 0; k < S * S; k++) if (region[k] === id) region[k] = -1; } }
     const fill = (x0, y0) => {
       if (outside[y0 * S + x0]) return false;
       if (region[y0 * S + x0] > 0) coloured.add(region[y0 * S + x0]);
